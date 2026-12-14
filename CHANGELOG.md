@@ -13,5 +13,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `task verify`, `task test:unit` and `task docs:check`. The docs check validates relative links and anchors, ADR statuses and the ADR index, and the glossary's format, size and mandatory terms.
 - The master prompt and its amendments, versioned as the project's specification, and `CLAUDE.md` for AI-assisted sessions.
 - Repository foundations: README, MIT license, contribution guide, security policy, and pull request and issue templates.
+- The phase 0 report, the first of the per-phase reports in `docs/progress/`.
 
 [Unreleased]: https://github.com/YagoLagrottiBracco/qualitrace/commits/develop

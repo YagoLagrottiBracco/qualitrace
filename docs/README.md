@@ -18,6 +18,12 @@ QualiTrace's documentation lives with the code (docs as code) and is written in 
 - [Context map](architecture/context-map.md): the bounded contexts and their relationships.
 - [Architecture decision records](architecture/adr/README.md).
 
+## Progress
+
+One report per phase: what was delivered, the decisions, how to verify, metrics, known debts and the open questions for the project owner.
+
+- [Phase 0](progress/fase-0.md): discovery and domain.
+
 ## Coming in later phases
 
 - `architecture/c4/`: C4 diagrams for context, containers and components.

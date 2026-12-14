@@ -50,7 +50,7 @@ Every version is the latest stable release at the time it is pinned. Each one is
 
 | Phase | Scope | Status |
 | --- | --- | --- |
-| 0 | Discovery and domain: glossary, event storming, context map, invariants, first ADRs | In progress |
+| 0 | Discovery and domain: glossary, event storming, context map, invariants, first ADRs | In review ([report](docs/progress/fase-0.md)) |
 | 1 | Skeleton and local infrastructure | Planned |
 | 2 | Traceability service | Planned |
 | 3 | Quality service | Planned |
