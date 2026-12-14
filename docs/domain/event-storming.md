@@ -5,7 +5,7 @@ This is a textual event storming of QualiTrace: the big picture first, then each
 ## Legend
 
 | Element | Sticky note in a workshop | Meaning |
-|---|---|---|
+| --- | --- | --- |
 | Domain event | Orange | Something that happened, in the past tense, such as `LotQuarantined`. |
 | Command | Blue | An intention to change the system, such as `QuarantineLot`. |
 | Actor | Small yellow | Who issues the command, by [role](glossary.md#shared-language). |
@@ -59,10 +59,10 @@ flowchart LR
 
 ## Traceability
 
-### Commands, aggregates and events
+### Traceability: commands, aggregates and events
 
 | Command | Actor | Aggregate | Domain events | Rules |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `CreateLot` | Production operator | Lot | `LotCreated` | T1, T2 |
 | `RecordProductionStep` | Production operator | Production step, its input lots and the new output lot | `ProductionStepRecorded`, `LotConsumed` (one per input lot), `LotCreated` (output lot) | T2, T3, T4 |
 | `QuarantineLot` | Quality inspector or quality manager | Lot | `LotQuarantined` | Reason required |
@@ -75,12 +75,12 @@ Queries: `GetLot`; `ListLots`, with filters and pagination; `GetGenealogy`, for 
 
 Integration events published on the `qualitrace.events` exchange: `LotCreated`, `LotQuarantined`, `LotReleased` and `LotRecalled`, with versioned routing keys such as `traceability.lot.quarantined.v1`. `ProductionStepRecorded` and `LotConsumed` stay inside Traceability.
 
-### Read models
+### Traceability read models
 
 - Lot list, filtered by status, plant and date, with pagination.
 - Lot detail, with the genealogy tree of ancestors and descendants.
 
-### Hotspots
+### Traceability hotspots
 
 - **H1.** A lot's first status is not defined, nor which statuses can be consumed: T3 only covers quarantine.
 - **H2.** A production step changes several lots, and a recall changes a whole genealogy, but a transaction should change one aggregate (§3.3).
@@ -89,10 +89,10 @@ Integration events published on the `qualitrace.events` exchange: `LotCreated`, 
 
 ## Quality
 
-### Commands, aggregates and events
+### Quality: commands, aggregates and events
 
 | Command | Actor | Aggregate | Domain events | Rules |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `CreateInspectionTemplate`, `ReviseInspectionTemplate`, `ArchiveInspectionTemplate` | Quality manager | Inspection template | `InspectionTemplateCreated`, `InspectionTemplateRevised`, `InspectionTemplateArchived` | RF-Q1 |
 | `StartInspection` | Quality inspector | Inspection | `InspectionStarted` | The lot must be known to Quality |
 | `AnswerItem` | Quality inspector | Inspection | `InspectionItemAnswered` | The answer matches the item type |
@@ -110,20 +110,20 @@ Integration events published on the `qualitrace.events` exchange: `LotCreated`, 
 
 Corrective actions are modeled as entities inside the nonconformity aggregate. Q4 ("no closing with open corrective actions") then holds within one transaction. "CRUD" of templates (RF-Q1) becomes create, revise and archive: a template that inspections already used is never deleted.
 
-### Policies
+### Quality policies
 
 - **P1.** Whenever an inspection is completed with failed critical items, open one nonconformity per failed item, unless that item already has one (Q2). The timing is hotspot H6.
 - **P2.** Whenever `LotCreated`, `LotQuarantined` or `LotRecalled` arrives from Traceability, update the lot snapshot. A message that was already processed is ignored (inbox).
 - **P3.** Whenever a nonconformity opens, request a classification suggestion. If Knowledge does not answer, mark the suggestion as unavailable and let people request it again.
 
-### Read models
+### Quality read models
 
 - Lot snapshot: the lot data Quality needs, such as code, plant and status.
 - Quality dashboard: open nonconformities by severity, overdue corrective actions and failed inspections in a period.
 - Nonconformity list, filterable, and kanban board by status.
 - Inspection template catalog.
 
-### Hotspots
+### Quality hotspots
 
 - **H5.** Quality does not consume `LotReleased` (§5.2), so a released lot would stay quarantined in the snapshot.
 - **H6.** When does a nonconformity open: when a critical item is answered as failed, or when the inspection is completed?
@@ -136,10 +136,10 @@ Corrective actions are modeled as entities inside the nonconformity aggregate. Q
 
 ## Knowledge
 
-### Commands, aggregates and events
+### Knowledge: commands, aggregates and events
 
 | Command | Actor | Aggregate | Domain events | Rules |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `IngestSopDocument` | Quality manager or admin | SOP document | `SopDocumentIngested` | K1; version required |
 | `AskQuestion` | Any signed-in user | None: a query over chunks | `QuestionAnswered` or `AnswerNotFound` | K1, K2 |
 | `ClassifyNonconformity` | Quality service | None: a stateless query | `NonconformityClassified` or `ClassificationRejected` | K3 |
@@ -149,7 +149,7 @@ Knowledge publishes no integration events. Quality calls it synchronously, and Q
 
 External systems: the LLM provider (fake, Ollama or OpenAI-compatible) and the embedding provider, both behind ports.
 
-### Hotspots
+### Knowledge hotspots
 
 - **H13.** K3 allows "up to 2 correction attempts". Does that mean at most 3 model calls in total?
 - **H14.** Is the "not found" reply a fixed text per language?

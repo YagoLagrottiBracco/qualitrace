@@ -36,7 +36,7 @@ Each service follows hexagonal architecture (ports and adapters) with tactical d
 ## Tech stack
 
 | Layer | Choice |
-|---|---|
+| --- | --- |
 | Frontend | Angular, TypeScript (strict), Tailwind CSS, Storybook, Playwright |
 | Backend | Java, Spring Boot, Spring Cloud Gateway, Spring Data JPA, Flyway, Spring AMQP, Resilience4j |
 | AI | Python, FastAPI, Pydantic, SQLAlchemy, pgvector, pluggable LLM and embedding adapters (fake, Ollama, OpenAI-compatible) |
@@ -49,7 +49,7 @@ Every version is the latest stable release at the time it is pinned. Each one is
 ## Roadmap
 
 | Phase | Scope | Status |
-|---|---|---|
+| --- | --- | --- |
 | 0 | Discovery and domain: glossary, event storming, context map, invariants, first ADRs | In progress |
 | 1 | Skeleton and local infrastructure | Planned |
 | 2 | Traceability service | Planned |

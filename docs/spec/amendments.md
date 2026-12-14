@@ -7,13 +7,17 @@ The [master prompt](master-prompt.pt-BR.md) is the project's source of truth. Th
 The owner's answers to the kickoff questions, verbatim (pt-BR):
 
 > 1: nesta pasta mesmo.
+>
 > 2: pode criar, não privado, aberto, tem que ter tudo redondo, readme, usar gitflow e conventional commits, juntamente com atomic design no front e atomic commits, sabe?
+>
 > 3: você pode escolher, mas quero o mais recente e melhor possível.
+>
 > 4: você decide o melhor caminho.
+>
 > 5: pode instalar tudo que quiser e precisar.
 
 | ID | Decision | Changes |
-|---|---|---|
+| --- | --- | --- |
 | A1 | The repository stays in the owner's original working folder. That folder is on an NTFS partition mounted through ntfs-3g, where Git cannot read the executable bit (`core.filemode=false`). Executable files such as `gradlew` and shell scripts are therefore staged with `git add --chmod=+x`. | §7 |
 | A2 | The repository is public on GitHub, and complete and polished from its first push: README, license, contribution guide, changelog, security policy and templates. | §11 |
 | A3 | Branching follows gitflow: `main`, `develop`, `feature/*`, `release/*` and `hotfix/*`. Each phase runs on `feature/fase-N-<name>`, branched from `develop`. After the owner approves a phase, its branch is merged into `develop` and released to `main` through a `release/*` branch and a tag. Details in ADR-0015. | §8.1 (branch per phase, merge to `main`), §12.3 |
