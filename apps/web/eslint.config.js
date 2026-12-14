@@ -24,7 +24,12 @@ module.exports = defineConfig([
       ],
       '@angular-eslint/component-selector': [
         'error',
-        { type: 'element', prefix: 'qt', style: 'kebab-case' },
+        // An atom that styles a native element, such as button[qtButton],
+        // selects it by attribute, so the element keeps its native semantics.
+        [
+          { type: 'element', prefix: 'qt', style: 'kebab-case' },
+          { type: 'attribute', prefix: 'qt', style: 'camelCase' },
+        ],
       ],
       // Master prompt §8.4: OnPush by default, and signals for state.
       '@angular-eslint/prefer-on-push-component-change-detection': 'error',
