@@ -98,6 +98,7 @@ Grouped by area. "Verified on" is the day the version was checked at its source 
 | Pydantic | 2.14.4 | 2026-12-14 | [PyPI](https://pypi.org/project/pydantic/) | Released on 2026-11-19. `uv.lock` pins its core, pydantic-core 2.50.5. |
 | Uvicorn | 0.57.0 | 2026-12-14 | [PyPI](https://pypi.org/project/uvicorn/) | Released on 2026-12-14. |
 | uv_build | 0.13.15 | 2026-12-14 | [PyPI](https://pypi.org/project/uv-build/) | The build backend, at the version of uv. |
+| import-linter | 2.17 | 2026-12-14 | [PyPI](https://pypi.org/project/import-linter/) | Released on 2026-11-18. |
 | mypy | 2.4.1 | 2026-12-14 | [PyPI](https://pypi.org/project/mypy/) | Released on 2026-10-28. |
 | Ruff | 0.17.7 | 2026-12-14 | [PyPI](https://pypi.org/project/ruff/) | Released on 2026-12-10. |
 
