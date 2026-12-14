@@ -6,6 +6,7 @@ To add an ADR, copy the [template](template.md), take the next free number, and 
 
 | ADR | Decision | Status | Date |
 | --- | --- | --- | --- |
+| [0001](0001-hexagonal-architecture-and-ddd.md) | Hexagonal architecture and tactical DDD in every service | Accepted | 2026-12-14 |
 
 ## Planned
 

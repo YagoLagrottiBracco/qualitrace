@@ -66,7 +66,7 @@ The master prompt (§2.2) asks each service to justify its existence by a distin
 
 **Assessment.** A modular monolith holding Traceability and Quality would meet today's functional requirements at a lower operational cost, and for a small team it would be a reasonable choice. The two contexts stay separate services for two reasons. First, their language, actors, change drivers and consistency needs differ, as the table shows. Second, the project's learning goals (outbox, inbox, anticorruption layer, contract tests) need a real process boundary. Knowledge stays separate because of its Python ecosystem, and because it is an optional dependency that must fail without taking the other services down. **No merge is proposed.**
 
-If operational cost ever outweighs those goals, the hexagonal structure (ADR-0001) keeps a merge into one deployable cheap. The domain and application layers do not depend on how they are deployed.
+If operational cost ever outweighs those goals, the hexagonal structure ([ADR-0001](adr/0001-hexagonal-architecture-and-ddd.md)) keeps a merge into one deployable cheap. The domain and application layers do not depend on how they are deployed.
 
 ## Integration catalog
 
