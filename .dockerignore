@@ -16,3 +16,10 @@
 **/.mypy_cache/
 **/.pytest_cache/
 **/.ruff_cache/
+
+# Files that no image build reads. Without these lines, a change to a
+# service's README or tests would rebuild the three JVM images.
+**/*.md
+services/*/src/test/
+services/*/src/integrationTest/
+services/*/src/architectureTest/
