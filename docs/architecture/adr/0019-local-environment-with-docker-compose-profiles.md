@@ -131,5 +131,5 @@ The `core` profile uses about 1.2 GiB, and every profile together about 1.9 GiB.
 ## More Information
 
 - [Compose profiles](https://docs.docker.com/compose/how-tos/profiles/), [`docker compose up --wait`](https://docs.docker.com/reference/cli/docker/compose/up/), and [the HEALTHCHECK instruction](https://docs.docker.com/reference/dockerfile/#healthcheck).
-- `docs/operations/local-setup.md` and `docs/operations/runbook.md` describe the daily use and the problems met so far.
+- The [local setup guide](../../operations/local-setup.md) and the [runbook](../../operations/runbook.md) describe the daily use and the problems met so far.
 - Revisit when the stack outgrows a laptop, or when the deployment target of phase 8 is chosen.
