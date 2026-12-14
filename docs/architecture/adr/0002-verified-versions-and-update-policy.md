@@ -151,6 +151,24 @@ Each image is pinned to its full version tag (policy item 3).
 | Python image | `3.15.3-slim-trixie` | 2026-12-14 | [Docker Hub](https://hub.docker.com/_/python) | Builds and runs the Knowledge service, at the Python version above, on Debian 13 (Trixie). |
 | uv image | `0.13.15` | 2026-12-14 | [astral-sh/uv packages](https://github.com/astral-sh/uv/pkgs/container/uv) | Provides the `uv` binary to the build stage of the Knowledge image, at the uv version above. |
 
+#### Continuous integration
+
+The workflow pins each action to a commit SHA, with the version in a comment (policy item 3).
+
+| Component | Version | Verified on | Source | Notes |
+| --- | --- | --- | --- | --- |
+| GitHub-hosted runner | `ubuntu-26.04` | 2026-12-14 | [actions/runner-images](https://github.com/actions/runner-images) | The image that `ubuntu-latest` points to on the day of the check. It is named explicitly, so that a change of `ubuntu-latest` cannot change CI unannounced. It ships Docker Engine 29.4.2, Docker Compose 5.1.3 and Buildx 0.39.1. |
+| actions/checkout | 7.0.1 | 2026-12-14 | [releases](https://github.com/actions/checkout/releases) | Released on 2026-07-20. |
+| actions/setup-java | 6.3.0 | 2026-12-14 | [releases](https://github.com/actions/setup-java/releases) | Released on 2026-11-14. Installs Temurin 25, the major version of the Gradle toolchain. |
+| actions/setup-node | 7.2.0 | 2026-12-14 | [releases](https://github.com/actions/setup-node/releases) | Released on 2026-12-02. Reads the Node.js version from `apps/web/.nvmrc`. |
+| actions/upload-artifact | 7.0.2 | 2026-12-14 | [releases](https://github.com/actions/upload-artifact/releases) | Released on 2026-10-07. |
+| astral-sh/setup-uv | 10.4.2 | 2026-12-14 | [releases](https://github.com/astral-sh/setup-uv/releases) | Released on 2026-12-03. Installs the uv version of the development tools table. |
+| gradle/actions (setup-gradle) | 6.5.0 | 2026-12-14 | [releases](https://github.com/gradle/actions/releases) | Released on 2026-12-11. Uses the basic cache provider, which is open source (MIT); the default provider is proprietary. |
+| go-task/setup-task | 2.2.0 | 2026-12-14 | [releases](https://github.com/go-task/setup-task/releases) | Released on 2026-08-09. Installs the Task version of the development tools table. |
+| aquasecurity/setup-trivy | 0.3.1 | 2026-12-14 | [releases](https://github.com/aquasecurity/setup-trivy/releases) | Released on 2026-06-03. |
+| Trivy | 0.77.0 | 2026-12-14 | [aquasecurity/trivy releases](https://github.com/aquasecurity/trivy/releases) | Released on 2026-12-01. Scans the service images and the lockfiles for vulnerabilities, the Dockerfiles for misconfigurations and the repository for secrets. |
+| OSV-Scanner action | 2.7.1 | 2026-12-14 | [google/osv-scanner-action releases](https://github.com/google/osv-scanner-action/releases) | Released on 2026-11-11. Runs OSV-Scanner 2.7.1 on the lockfiles. |
+
 ### Consequences
 
 - Good, because no version is invented: every number traces back to a source and a date.
