@@ -24,7 +24,9 @@ HEADER_FORMAT = "header must follow 'type(scope): summary'"
 
 class HeaderTest(unittest.TestCase):
     def test_header_with_known_type_and_scope_passes(self) -> None:
-        self.assertEqual(check_message("feat(quality): open a nonconformity on critical failure\n"), [])
+        self.assertEqual(
+            check_message("feat(quality): open a nonconformity on critical failure\n"), []
+        )
 
     def test_breaking_change_marker_is_accepted(self) -> None:
         self.assertEqual(check_message("feat(traceability)!: change the lot code format\n"), [])
@@ -36,7 +38,9 @@ class HeaderTest(unittest.TestCase):
         self.assertEqual(check_message("docs(domain):\n"), [HEADER_FORMAT])
 
     def test_unknown_type_is_rejected(self) -> None:
-        self.assertEqual(check_message("feature(quality): add templates\n"), ["unknown type: feature"])
+        self.assertEqual(
+            check_message("feature(quality): add templates\n"), ["unknown type: feature"]
+        )
 
     def test_unknown_scope_is_rejected(self) -> None:
         self.assertEqual(check_message("feat(billing): add invoices\n"), ["unknown scope: billing"])
@@ -88,7 +92,9 @@ class BodyTest(unittest.TestCase):
         )
 
     def test_comment_lines_are_ignored(self) -> None:
-        message = "# Please enter the commit message.\nfix(tooling): check image links\n# a comment\n"
+        message = (
+            "# Please enter the commit message.\nfix(tooling): check image links\n# a comment\n"
+        )
         self.assertEqual(check_message(message), [])
 
     def test_text_below_the_scissors_line_is_ignored(self) -> None:

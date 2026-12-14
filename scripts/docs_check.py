@@ -174,7 +174,9 @@ def check_glossary(
     if len(terms) < min_terms:
         problems.append(
             Problem(
-                GLOSSARY_PATH, 1, f"glossary entries: {len(terms)}; at least {min_terms} are required"
+                GLOSSARY_PATH,
+                1,
+                f"glossary entries: {len(terms)}; at least {min_terms} are required",
             )
         )
     problems.extend(
@@ -297,7 +299,9 @@ def _adr_files(root: Path) -> list[Path]:
     adr_dir = root / ADR_DIR
     if not adr_dir.is_dir():
         return []
-    return sorted(path for path in adr_dir.iterdir() if path.is_file() and ADR_FILE.match(path.name))
+    return sorted(
+        path for path in adr_dir.iterdir() if path.is_file() and ADR_FILE.match(path.name)
+    )
 
 
 def _front_matter_status(text: str) -> tuple[int, str] | None:

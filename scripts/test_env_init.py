@@ -68,7 +68,9 @@ class RenderEnvTest(unittest.TestCase):
 class MissingEntriesTest(unittest.TestCase):
     def test_key_missing_from_the_env_is_returned(self) -> None:
         example = "A_PASSWORD=\nB_USER=qualitrace\n"
-        self.assertEqual(missing_entries(example, "A_PASSWORD=kept\n", generator()), ["B_USER=qualitrace"])
+        self.assertEqual(
+            missing_entries(example, "A_PASSWORD=kept\n", generator()), ["B_USER=qualitrace"]
+        )
 
     def test_missing_secret_gets_a_new_value(self) -> None:
         self.assertEqual(missing_entries("A_PASSWORD=\n", "", generator()), ["A_PASSWORD=secret-1"])

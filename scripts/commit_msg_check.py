@@ -135,9 +135,7 @@ def _header_problems(header: str) -> list[str]:
         problems.append(f"unknown scope: {match['scope']}")
     summary = match["summary"]
     if len(summary) > MAX_SUMMARY_LENGTH:
-        problems.append(
-            f"summary has {len(summary)} characters; the limit is {MAX_SUMMARY_LENGTH}"
-        )
+        problems.append(f"summary has {len(summary)} characters; the limit is {MAX_SUMMARY_LENGTH}")
     if summary.endswith("."):
         problems.append("summary ends with a period")
     if summary[0].isupper():
