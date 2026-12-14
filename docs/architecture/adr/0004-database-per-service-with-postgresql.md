@@ -8,7 +8,7 @@ decision-makers: Claude Code, on the owner's delegation (amendment A6)
 
 ## Context and Problem Statement
 
-Each service owns the data of its bounded context ([context map](../context-map.md)). Quality must not read the tables of Traceability: it keeps its own read model of lots, fed by events (master prompt §3.3). The master prompt asks for one database and one user per service (§4), on PostgreSQL with pgvector for Knowledge (§3.1). Keycloak needs a database too. The stack runs on a laptop, so its resource use matters.
+Each service owns the data of its bounded context ([context map](../context-map.md)). Quality must not read the tables of Traceability: it keeps its own read model of lots, fed by events (master prompt §3.3). The master prompt asks for one database and one user per service (§4), on PostgreSQL with pgvector for Knowledge (§3.1). Keycloak needs a database too ([ADR-0007](0007-authentication-with-keycloak-oidc-and-pkce.md)). The stack runs on a laptop, so its resource use matters.
 
 How are the services' databases laid out, and how is their isolation enforced?
 
