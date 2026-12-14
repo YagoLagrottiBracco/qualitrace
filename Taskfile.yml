@@ -10,6 +10,11 @@ vars:
   # 3.12+ interpreter even on a machine without one.
   PYTHON: uv run --no-project --python '>=3.12'
 
+includes:
+  knowledge:
+    taskfile: services/knowledge/Taskfile.yml
+    dir: services/knowledge
+
 tasks:
   default:
     desc: List the available tasks
@@ -29,27 +34,32 @@ tasks:
     desc: Check formatting and lint rules
     cmds:
       - task: java:lint
+      - task: knowledge:lint
 
   format:
     desc: Format the code
     cmds:
       - task: java:format
+      - task: knowledge:format
 
   typecheck:
     desc: Compile and type-check the code
     cmds:
       - task: java:typecheck
+      - task: knowledge:typecheck
 
   arch:
     desc: Run the architecture tests
     cmds:
       - task: java:arch
+      - task: knowledge:arch
 
   test:unit:
     desc: Run the unit tests, the repository tooling's included
     cmds:
       - task: tooling:test
       - task: java:test:unit
+      - task: knowledge:test:unit
 
   test:integration:
     desc: Run the integration tests
