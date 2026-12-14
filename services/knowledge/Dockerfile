@@ -26,7 +26,11 @@ FROM python:3.15.3-slim-trixie
 LABEL org.opencontainers.image.title="qualitrace-knowledge" \
       org.opencontainers.image.source="https://github.com/YagoLagrottiBracco/qualitrace" \
       org.opencontainers.image.licenses="MIT"
-RUN useradd --system --no-create-home --shell /usr/sbin/nologin app
+# The security fixes published after the base image was built, then the user.
+RUN apt-get update \
+    && apt-get upgrade --yes --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --no-create-home --shell /usr/sbin/nologin app
 COPY --from=build /app/.venv /app/.venv
 USER app
 ENV PATH="/app/.venv/bin:${PATH}" \

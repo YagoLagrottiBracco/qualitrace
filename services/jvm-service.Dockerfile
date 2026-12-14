@@ -27,7 +27,11 @@ ARG PORT
 LABEL org.opencontainers.image.title="qualitrace-${SERVICE}" \
       org.opencontainers.image.source="https://github.com/YagoLagrottiBracco/qualitrace" \
       org.opencontainers.image.licenses="MIT"
-RUN useradd --system --no-create-home --shell /usr/sbin/nologin app
+# The security fixes published after the base image was built, then the user.
+RUN apt-get update \
+    && apt-get upgrade --yes --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --no-create-home --shell /usr/sbin/nologin app
 WORKDIR /application
 # One layer per kind of content, from the least to the most often changed.
 COPY --from=build /workspace/extracted/dependencies/ ./
