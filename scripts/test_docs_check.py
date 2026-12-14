@@ -179,6 +179,14 @@ class LinkCheckTest(DocsTestCase):
             ],
         )
 
+    def test_link_wrapping_an_image_checks_both_targets(self) -> None:
+        self.write("README.md", "[![Logo](img/logo.png)](docs/missing.md)\n")
+        self.write("img/logo.png", "not really a PNG")
+        self.assertEqual(
+            docs_check.check_links(self.root),
+            [Problem("README.md", 1, "broken link: docs/missing.md")],
+        )
+
     def test_files_in_ignored_directories_are_skipped(self) -> None:
         self.write("node_modules/package/README.md", "[broken](missing.md)\n")
         self.assertEqual(docs_check.check_links(self.root), [])
