@@ -46,6 +46,8 @@ The policy:
 | npm packages: Angular, TypeScript, Tailwind CSS, Storybook, ESLint, Playwright and others | The npm registry, with `npm view <package> version` |
 | Spring Boot, Spring Cloud and their supported Java versions | [start.spring.io](https://start.spring.io) metadata and the [spring.io](https://spring.io/projects) project pages |
 | Gradle | [gradle.org/releases](https://gradle.org/releases/) |
+| Gradle plugins | The [Gradle Plugin Portal](https://plugins.gradle.org) |
+| JVM libraries | [Maven Central](https://central.sonatype.com) |
 | JDK | [jdk.java.net](https://jdk.java.net) and [adoptium.net](https://adoptium.net) (Eclipse Temurin) |
 | Python | [python.org/downloads](https://www.python.org/downloads/) |
 | Python packages | [pypi.org](https://pypi.org) |
@@ -69,8 +71,15 @@ Grouped by area. "Verified on" is the day the version was checked at its source 
 | Python, for repository tooling | 3.12 or newer | 2026-12-14 | — | A minimum, not a pin: the scripts in `scripts/` need only the standard library, and uv provides the interpreter. |
 | pre-commit | 4.7.0 | 2026-12-14 | [PyPI](https://pypi.org/project/pre-commit/) | Installed as a uv tool by `task setup`. |
 | pre-commit-hooks | 6.0.0 | 2026-12-14 | [pre-commit/pre-commit-hooks releases](https://github.com/pre-commit/pre-commit-hooks/releases) | Released on 2025-08-09 and still the latest. Pinned to commit `3e8a870` in `.pre-commit-config.yaml`. |
+| SDKMAN | 5.24.0 | 2026-12-14 | [sdkman.io](https://sdkman.io) | Installs the JDK on the owner's machine (amendment A8). Any other way to install JDK 25 works too. |
 
-Application dependencies are pinned in phase 1, when they are first used.
+#### JVM
+
+| Component | Version | Verified on | Source | Notes |
+| --- | --- | --- | --- | --- |
+| Java (Eclipse Temurin JDK) | 25.0.5.1+2 | 2026-12-14 | [adoptium.net](https://adoptium.net) | Java 25 is the newest LTS release that Spring Boot 4.2 supports: Spring Boot 4.2 supports Java 17 to 27, and Java 27 is not an LTS release. This build was released on 2026-11-18. The Gradle toolchain pins the major version, 25. |
+| Gradle | 9.9.4 | 2026-12-14 | [gradle.org/releases](https://gradle.org/releases/) | Released on 2026-12-10. The wrapper checks the distribution's SHA-256 checksum, and the committed wrapper JAR matches the checksum that Gradle publishes. |
+| Foojay Toolchains plugin | 1.0.0 | 2026-12-14 | [Gradle Plugin Portal](https://plugins.gradle.org/plugin/org.gradle.toolchains.foojay-resolver-convention) | Lets Gradle download JDK 25 on a machine that lacks it. |
 
 ### Consequences
 
