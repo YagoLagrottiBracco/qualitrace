@@ -2,6 +2,10 @@
 
 Phase 0 models the domain and records the first decisions. It has no production code (§12.1). Its gate is the owner's approval of the glossary and the context map.
 
+## Gate outcome
+
+On 2026-12-14 the owner approved phase 0 and accepted the recommendation of each of the 13 open questions. The [decision log](../domain/invariants.md#decision-log) records the decisions, and amendments [A9 and A10](../spec/amendments.md#2026-12-14-phase-0-gate) record the two that change the master prompt. Three commits applied them after the review: the decision log and the domain documents, the amendments, and this section.
+
 ## Delivered
 
 ### Domain
@@ -53,22 +57,22 @@ Requirements: [Task](https://taskfile.dev) and [uv](https://docs.astral.sh/uv/).
 ```bash
 git clone https://github.com/YagoLagrottiBracco/qualitrace.git
 cd qualitrace
-git switch feature/fase-0-discovery
+git switch --detach v0.1.0
 task verify
 ```
 
-Expected: `Ran 38 tests` and `OK`, then `docs:check passed: 20 Markdown files, 125 relative links, 4 ADRs, 58 glossary terms`.
+Expected: `Ran 38 tests` and `OK`, then `docs:check passed: 20 Markdown files, 146 relative links, 4 ADRs, 60 glossary terms`.
 
 The TDD cycles of the tooling show in its history:
 
 ```bash
-git log --oneline --reverse develop..feature/fase-0-discovery -- scripts
+git log --oneline --reverse v0.1.0 -- scripts
 ```
 
 Each commit from the Taskfile on passes `task verify` on its own:
 
 ```bash
-for c in $(git rev-list --reverse 744717c^..feature/fase-0-discovery); do
+for c in $(git rev-list --reverse --no-merges 744717c^..v0.1.0); do
   d=$(mktemp -d)
   git archive "$c" | tar -x -C "$d"
   if (cd "$d" && task verify >/dev/null 2>&1); then echo "pass $c"; else echo "FAIL $c"; fi
@@ -92,7 +96,7 @@ For the gate, read the [glossary](../domain/glossary.md), then the [context map]
 | Mutation score | Not applicable, because there is no domain code. Two hand-made mutants confirmed that the tests in a56771a can fail |
 | `task verify` duration | 0.3 s on the development machine |
 | CI pipeline duration | No pipeline yet: GitHub Actions arrives in phase 1 |
-| Commits on the branch | 27: 18 `docs`, 3 `test`, 2 `chore`, 1 `feat`, 1 `fix`, 1 `build` and 1 `style` |
+| Commits on the branch | 27 at review time: 18 `docs`, 3 `test`, 2 `chore`, 1 `feat`, 1 `fix`, 1 `build` and 1 `style`. The gate added 3 `docs` commits |
 
 ## Known technical debt
 

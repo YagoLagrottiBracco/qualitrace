@@ -14,5 +14,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The master prompt and its amendments, versioned as the project's specification, and `CLAUDE.md` for AI-assisted sessions.
 - Repository foundations: README, MIT license, contribution guide, security policy, and pull request and issue templates.
 - The phase 0 report, the first of the per-phase reports in `docs/progress/`.
+- The owner's decisions on the 13 open questions of phase 0, in the invariants' decision log, and amendments A9 and A10 to the master prompt. The glossary gains Pending Release and Positive Release.
 
 [Unreleased]: https://github.com/YagoLagrottiBracco/qualitrace/commits/develop
