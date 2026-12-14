@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-14
+
+Phase 0: discovery and domain.
+
 ### Added
 
 - Domain discovery (phase 0): the ubiquitous-language glossary, a textual event storming, the invariants review with 13 open questions, the context map, and an index of the documentation.
@@ -16,4 +20,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The phase 0 report, the first of the per-phase reports in `docs/progress/`.
 - The owner's decisions on the 13 open questions of phase 0, in the invariants' decision log, and amendments A9 and A10 to the master prompt. The glossary gains Pending Release and Positive Release.
 
-[Unreleased]: https://github.com/YagoLagrottiBracco/qualitrace/commits/develop
+[Unreleased]: https://github.com/YagoLagrottiBracco/qualitrace/compare/v0.1.0...develop
+[0.1.0]: https://github.com/YagoLagrottiBracco/qualitrace/releases/tag/v0.1.0
