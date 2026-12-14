@@ -3,6 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/en/v1.0.0/)
 [![Branching: gitflow](https://img.shields.io/badge/branching-gitflow-orange)](https://nvie.com/posts/a-successful-git-branching-model/)
+[![CI](https://github.com/YagoLagrottiBracco/qualitrace/actions/workflows/ci.yml/badge.svg)](https://github.com/YagoLagrottiBracco/qualitrace/actions/workflows/ci.yml)
 
 > **Resumo em português.** QualiTrace é uma plataforma de qualidade e rastreabilidade para uma indústria de alimentos. Ela registra lotes e a genealogia entre eles; aplica quarentena, liberação e recall; executa inspeções que abrem não conformidades automaticamente; e conduz as ações corretivas (CAPA) até a verificação de eficácia. Um assistente de IA responde perguntas sobre procedimentos operacionais (SOPs) e sempre cita documento, versão e trecho. É um projeto de estudo e portfólio, em que a clareza das decisões (ADRs) e a qualidade dos testes valem mais que a quantidade de funcionalidades. Código e documentação técnica estão em inglês.
 
@@ -73,7 +74,13 @@ Every version is the latest stable release at the time it is pinned. Each one is
 | [0001](docs/architecture/adr/0001-hexagonal-architecture-and-ddd.md) | Hexagonal architecture and tactical DDD in every service |
 | [0002](docs/architecture/adr/0002-verified-versions-and-update-policy.md) | Latest stable versions, checked at their source, pinned exactly and updated by Dependabot |
 | [0003](docs/architecture/adr/0003-monorepo-layout-and-taskfile.md) | One monorepo, Task as the single entry point, and Gradle for the JVM services |
+| [0004](docs/architecture/adr/0004-database-per-service-with-postgresql.md) | One PostgreSQL server, with one database and one user per service |
+| [0007](docs/architecture/adr/0007-authentication-with-keycloak-oidc-and-pkce.md) | Sign-in with Keycloak: the authorization code flow with PKCE, and realm roles in the token |
+| [0008](docs/architecture/adr/0008-api-gateway-with-spring-cloud-gateway.md) | Spring Cloud Gateway Server Web MVC as the API gateway |
+| [0009](docs/architecture/adr/0009-frontend-stack-angular-tailwind-storybook.md) | Angular, Tailwind CSS and Storybook, with an Atomic Design system |
+| [0014](docs/architecture/adr/0014-testing-strategy-and-test-doubles.md) | One test suite per level, fakes for internal ports and mocks only at external boundaries |
 | [0015](docs/architecture/adr/0015-commit-branch-and-release-conventions.md) | Gitflow, Conventional Commits, atomic commits and the rule for red commits |
+| [0019](docs/architecture/adr/0019-local-environment-with-docker-compose-profiles.md) | A local stack in Docker Compose profiles, with generated secrets and health checks |
 
 The [ADR index](docs/architecture/adr/README.md) lists every decision with its status.
 
@@ -81,19 +88,34 @@ The [ADR index](docs/architecture/adr/README.md) lists every decision with its s
 
 - [Glossary](docs/domain/glossary.md), [event storming](docs/domain/event-storming.md) and [invariants](docs/domain/invariants.md): the domain, in the language of the plant floor.
 - [Context map](docs/architecture/context-map.md): the four bounded contexts and how they integrate.
+- [Local setup](docs/operations/local-setup.md), [runbook](docs/operations/runbook.md) and [CI/CD](docs/operations/ci-cd.md): running and operating the project.
+- [Testing strategy](docs/testing/strategy.md): the test levels, their targets and their commands.
+- The services: [gateway](services/gateway/README.md), [Traceability](services/traceability/README.md), [Quality](services/quality/README.md), [Knowledge](services/knowledge/README.md) and the [web app](apps/web/README.md).
 - [Documentation index](docs/README.md): everything else.
 
-## Running the checks
+## Quick start
 
-The running system arrives in phase 1, with `task up` and `task demo:seed`. Until then, the repository checks need [Task](https://taskfile.dev) and [uv](https://docs.astral.sh/uv/):
+You need Git, Docker (Engine 25 or newer, with Compose and Buildx), [Task](https://taskfile.dev) and [uv](https://docs.astral.sh/uv/). The [local setup guide](docs/operations/local-setup.md) gives their versions, how to install them, and the address and credentials of every console.
 
 ```bash
 git clone https://github.com/YagoLagrottiBracco/qualitrace.git
 cd qualitrace
+task up
+task ps
+```
+
+`task up` generates the local secrets, builds the service images, starts PostgreSQL, RabbitMQ, Keycloak and the four services, and waits until every health check passes. `task down` stops the stack. `task demo:seed`, which plays the main flow, arrives with the first API in phase 2.
+
+## Running the tests
+
+Development also needs JDK 25 and Node.js 26.15.0. Install the Git hooks once, then run every check required before a commit:
+
+```bash
+task setup
 task verify
 ```
 
-`task verify` runs the unit tests of the repository tooling, then `task docs:check`, which validates links, ADR statuses and the glossary.
+`task verify` runs the formatting and lint checks, the type checks, the architecture tests, the docs check, and the unit and integration tests of every stack. The [testing strategy](docs/testing/strategy.md) describes the test levels and their commands. CI runs the same tasks on every pull request, then starts the stack and scans the images and dependencies ([CI/CD](docs/operations/ci-cd.md)).
 
 ## Contributing and security
 
