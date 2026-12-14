@@ -4,4 +4,6 @@ plugins {
 
 dependencies {
     implementation(libs.spring.boot.starter.webmvc)
+
+    integrationTestImplementation(libs.spring.boot.starter.webmvc.test)
 }

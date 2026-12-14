@@ -16,6 +16,7 @@ errorprone-core = { module = "com.google.errorprone:error_prone_core", version.r
 
 # Managed by the Spring Boot BOM, so they carry no version.
 spring-boot-starter-webmvc = { module = "org.springframework.boot:spring-boot-starter-webmvc" }
+spring-boot-starter-webmvc-test = { module = "org.springframework.boot:spring-boot-starter-webmvc-test" }
 
 # Gradle plugins, as dependencies of the convention plugins in build-logic.
 spring-boot-gradle-plugin = { module = "org.springframework.boot:spring-boot-gradle-plugin", version.ref = "spring-boot" }
