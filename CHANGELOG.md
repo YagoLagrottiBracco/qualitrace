@@ -13,7 +13,7 @@ Phase 1: skeleton and local infrastructure.
 - The monorepo of the master prompt (§7): a Gradle build with the Kotlin DSL and convention plugins for the JVM services, the Knowledge project with uv, and the Angular workspace. Task remains the single entry point.
 - Service skeletons with liveness and readiness probes: the gateway (Spring Cloud Gateway Server Web MVC), Traceability and Quality (Spring Boot, with virtual threads), and Knowledge (FastAPI).
 - Architecture tests that fail the build on a layer violation: ArchUnit in Traceability and Quality, import-linter in Knowledge, and eslint-plugin-boundaries for the Atomic Design levels of the web app.
-- Code quality checks: Spotless with google-java-format and Error Prone for Java; Ruff and mypy in strict mode for Python; Prettier, ESLint, angular-eslint and typescript-eslint for the web app.
+- Code quality checks: Spotless with google-java-format and Error Prone for Java; Ruff and mypy in strict mode for Python, in Knowledge and in the repository scripts; Prettier, ESLint, angular-eslint and typescript-eslint for the web app.
 - The web app with Tailwind CSS tokens in `@theme`, Storybook with its accessibility addon, and a first component, the button atom.
 - The local stack in Docker Compose, with the profiles `core` (PostgreSQL with pgvector, RabbitMQ, Keycloak and the four services), `observability` (OpenTelemetry Collector, Jaeger, Prometheus and Grafana) and `ai` (Ollama). `task up`, `down`, `reset`, `ps` and `logs` drive it, and `task env:init` generates its secrets into `.env`.
 - Container images for the JVM services and Knowledge: multi-stage builds that run as an unprivileged user and apply the operating system's security updates.

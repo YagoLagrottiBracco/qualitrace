@@ -56,7 +56,7 @@ jobs:
         with:
           version: ${{ env.TASK_VERSION }}
       - run: task docs:check
-      - run: task tooling:test
+      - run: task tooling:lint tooling:typecheck tooling:test
 
   java:
     name: Java (gateway, traceability, quality)

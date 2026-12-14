@@ -17,7 +17,7 @@ The jobs run in parallel, on GitHub's Ubuntu 26.04 runner.
 | Job | What it runs |
 | --- | --- |
 | Commit messages | `scripts/commit_msg_check.py` on every commit of the pull request: the Conventional Commits format, the types and scopes of ADR-0015, and the length of the summary. Pull requests only. |
-| Docs and repository tooling | `task docs:check` and the tests of the scripts in `scripts/` |
+| Docs and repository tooling | `task docs:check`, then Ruff, mypy and the tests on the scripts in `scripts/` |
 | Java | Formatting, compilation with Error Prone, the ArchUnit tests, then the unit and integration tests of the gateway, Traceability and Quality. The test reports are kept when a test fails. |
 | Python | Ruff, mypy, import-linter and the unit tests of Knowledge |
 | Web app and Storybook | Prettier, ESLint, the type check, the Atomic Design boundaries, the Vitest tests, the production build and the static Storybook, which is kept as an artifact for seven days |

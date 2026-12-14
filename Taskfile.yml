@@ -9,6 +9,9 @@ vars:
   # Repository tooling needs only the standard library; uv provides a Python
   # 3.12+ interpreter even on a machine without one.
   PYTHON: uv run --no-project --python '>=3.12'
+  # Ruff and mypy for the repository scripts, at the versions that the
+  # Knowledge service locks, so the repository has one version of each.
+  PYTHON_TOOLS: uv run --project services/knowledge --locked
   # The local stack (ADR-0019): its Compose file, with the repository's .env.
   COMPOSE: docker compose --env-file .env --file infra/compose/docker-compose.yml
 
@@ -84,6 +87,7 @@ tasks:
   lint:
     desc: Check formatting and lint rules
     cmds:
+      - task: tooling:lint
       - task: java:lint
       - task: knowledge:lint
       - task: web:lint
@@ -91,6 +95,7 @@ tasks:
   format:
     desc: Format the code
     cmds:
+      - task: tooling:format
       - task: java:format
       - task: knowledge:format
       - task: web:format
@@ -98,6 +103,7 @@ tasks:
   typecheck:
     desc: Compile and type-check the code
     cmds:
+      - task: tooling:typecheck
       - task: java:typecheck
       - task: knowledge:typecheck
       - task: web:typecheck
@@ -207,6 +213,23 @@ tasks:
     desc: Run the tests of the repository tooling
     cmds:
       - "{{.PYTHON}} python -m unittest discover --start-directory scripts --pattern 'test_*.py'"
+
+  tooling:lint:
+    desc: Check the formatting and lint rules of the repository scripts (Ruff)
+    cmds:
+      - "{{.PYTHON_TOOLS}} ruff format --check scripts"
+      - "{{.PYTHON_TOOLS}} ruff check scripts"
+
+  tooling:format:
+    desc: Format the repository scripts and apply Ruff's safe fixes
+    cmds:
+      - "{{.PYTHON_TOOLS}} ruff format scripts"
+      - "{{.PYTHON_TOOLS}} ruff check --fix scripts"
+
+  tooling:typecheck:
+    desc: Type-check the repository scripts (mypy, strict, for Python 3.12)
+    cmds:
+      - "{{.PYTHON_TOOLS}} mypy --strict --python-version 3.12 scripts"
 
   # JVM services (Gradle)
 
