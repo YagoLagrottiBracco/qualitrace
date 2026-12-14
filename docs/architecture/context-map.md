@@ -74,7 +74,7 @@ If operational cost ever outweighs those goals, the hexagonal structure ([ADR-00
 | --- | --- | --- | --- | --- |
 | `LotCreated` | `traceability.lot.created.v1` | Traceability | Quality | Add the lot to the snapshot |
 | `LotQuarantined` | `traceability.lot.quarantined.v1` | Traceability | Quality | Mark the lot as quarantined in the snapshot |
-| `LotReleased` | `traceability.lot.released.v1` | Traceability | Quality, if [OQ-11](../domain/invariants.md#oq-11-lot-events-consumed-by-quality) is accepted | Mark the lot as released in the snapshot |
+| `LotReleased` | `traceability.lot.released.v1` | Traceability | Quality ([OQ-11](../domain/invariants.md#oq-11-lot-events-consumed-by-quality)) | Mark the lot as released in the snapshot |
 | `LotRecalled` | `traceability.lot.recalled.v1` | Traceability | Quality | Mark the lot as recalled in the snapshot |
 
 Every message carries `message_id` (the inbox key), `correlation_id` and `traceparent` (§3.4). Phase 2 defines the payload schemas.

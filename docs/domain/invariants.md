@@ -1,30 +1,30 @@
 # Invariants
 
-This document restates the business rules of the [master prompt](../spec/master-prompt.pt-BR.md#24-regras-de-negócio-invariantes) in English and shows where each rule is enforced and tested. It also makes the implicit rules explicit and lists the open questions that need the owner's decision. Terms follow the [glossary](glossary.md); hotspots (H1–H14) refer to the [event storming](event-storming.md).
+This document restates the business rules of the [master prompt](../spec/master-prompt.pt-BR.md#24-regras-de-negócio-invariantes) in English and shows where each rule is enforced and tested. It also makes the implicit rules explicit and records the questions that phase 0 raised, with the owner's decisions. Terms follow the [glossary](glossary.md); hotspots (H1–H14) refer to the [event storming](event-storming.md).
 
-Status: **Confirmed** means the rule is clear as written. **Needs decision** points to the open question that blocks it.
+Status: **Confirmed** means the rule is clear and decided. When an open question clarified a rule, its status links to that question.
 
 ## Traceability
 
 | ID | Rule | Enforced by | Tested at | Status |
 | --- | --- | --- | --- | --- |
-| T1 | A lot code has the format `{PLANT}-{YYYYMMDD}-{SEQ4}`. It is unique and never changes after the lot is created. | `LotCode` value object (format); the persistence adapter (uniqueness, through a unique constraint and the sequence port) | Domain (format, immutability); persistence adapter (uniqueness) | Needs decision: [OQ-4](#oq-4-lot-code-details) |
-| T2 | A quantity is a value object with an amount greater than zero and a unit (`KG`, `L`, `UN`). Quantities in different units cannot be added or subtracted. | `Quantity` value object | Domain, with property-based tests | Needs decision: [OQ-2](#oq-2-quantity-semantics) |
-| T3 | A quarantined lot cannot be consumed by a production step, and cannot be released without a non-empty reason. | `Lot` aggregate | Domain | Needs decision: [OQ-1](#oq-1-lot-lifecycle) |
+| T1 | A lot code has the format `{PLANT}-{YYYYMMDD}-{SEQ4}`. It is unique and never changes after the lot is created. | `LotCode` value object (format); the persistence adapter (uniqueness, through a unique constraint and the sequence port) | Domain (format, immutability); persistence adapter (uniqueness) | Confirmed ([OQ-4](#oq-4-lot-code-details)) |
+| T2 | A quantity is a value object with an amount greater than zero and a unit (`KG`, `L`, `UN`). Quantities in different units cannot be added or subtracted. | `Quantity` value object | Domain, with property-based tests | Confirmed ([OQ-2](#oq-2-quantity-semantics)) |
+| T3 | A quarantined lot cannot be consumed by a production step, and cannot be released without a non-empty reason. | `Lot` aggregate | Domain | Confirmed ([OQ-1](#oq-1-lot-lifecycle)) |
 | T4 | A consumption never exceeds the available quantity of its input lot. | `Lot` aggregate; optimistic locking in persistence against concurrent steps | Domain; persistence adapter (concurrency) | Confirmed |
-| T5 | A recall marks the lot and every descendant as recalled, and publishes one event per affected lot. | The recall use case over `Lot` aggregates; the outbox | Application (with fakes); persistence and messaging adapters | Needs decision: [OQ-3](#oq-3-operations-that-change-several-lots) |
-| T6 | The quantity of a released lot cannot change. | `Lot` aggregate | Domain | Needs decision: [OQ-2](#oq-2-quantity-semantics) |
+| T5 | A recall marks the lot and every descendant as recalled, and publishes one event per affected lot. | The recall use case over `Lot` aggregates; the outbox | Application (with fakes); persistence and messaging adapters | Confirmed ([OQ-3](#oq-3-operations-that-change-several-lots)) |
+| T6 | The quantity of a released lot cannot change. | `Lot` aggregate | Domain | Confirmed ([OQ-2](#oq-2-quantity-semantics)) |
 
 ## Quality
 
 | ID | Rule | Enforced by | Tested at | Status |
 | --- | --- | --- | --- | --- |
 | Q1 | An inspection can be completed only when every mandatory item has an answer. | `Inspection` aggregate | Domain | Confirmed |
-| Q2 | A failed critical item opens exactly one nonconformity per inspection item. Failing it again does not open another one. | Policy P1; a unique key on (inspection, item) | Application; persistence adapter (unique key) | Needs decision: [OQ-5](#oq-5-when-a-nonconformity-opens) |
-| Q3 | A nonconformity moves `OPEN` → `UNDER_ANALYSIS` → `ACTION_PLANNED` → `IN_VERIFICATION` → `CLOSED`. From `IN_VERIFICATION` it can go to `REOPENED` and back to `OPEN`. Any other transition throws a domain exception. | `Nonconformity` aggregate | Domain, with property-based tests of the state machine | Needs decision: [OQ-7](#oq-7-meaning-of-reopened) |
-| Q4 | A nonconformity cannot be closed while one of its corrective actions is open. | `Nonconformity` aggregate, with corrective actions as inner entities | Domain | Needs decision: [OQ-8](#oq-8-verification-and-closing) |
-| Q5 | Severity (`MINOR`, `MAJOR`, `CRITICAL`) can change only while the nonconformity is `UNDER_ANALYSIS`. | `Nonconformity` aggregate | Domain | Needs decision: [OQ-6](#oq-6-initial-severity) |
-| Q6 | An effectiveness check is dated on or after the completion date of the last corrective action. | `Nonconformity` aggregate, with the injected clock | Domain | Needs decision: [OQ-8](#oq-8-verification-and-closing) |
+| Q2 | A failed critical item opens exactly one nonconformity per inspection item. Failing it again does not open another one. | Policy P1; a unique key on (inspection, item) | Application; persistence adapter (unique key) | Confirmed ([OQ-5](#oq-5-when-a-nonconformity-opens)) |
+| Q3 | A nonconformity moves `OPEN` → `UNDER_ANALYSIS` → `ACTION_PLANNED` → `IN_VERIFICATION` → `CLOSED`. From `IN_VERIFICATION` it can go to `REOPENED` and back to `OPEN`. Any other transition throws a domain exception. | `Nonconformity` aggregate | Domain, with property-based tests of the state machine | Confirmed ([OQ-7](#oq-7-meaning-of-reopened)) |
+| Q4 | A nonconformity cannot be closed while one of its corrective actions is open. | `Nonconformity` aggregate, with corrective actions as inner entities | Domain | Confirmed ([OQ-8](#oq-8-verification-and-closing)) |
+| Q5 | Severity (`MINOR`, `MAJOR`, `CRITICAL`) can change only while the nonconformity is `UNDER_ANALYSIS`. | `Nonconformity` aggregate | Domain | Confirmed ([OQ-6](#oq-6-initial-severity)) |
+| Q6 | An effectiveness check is dated on or after the completion date of the last corrective action. | `Nonconformity` aggregate, with the injected clock | Domain | Confirmed ([OQ-8](#oq-8-verification-and-closing)) |
 | Q7 | Every status transition records its author, timestamp and reason. | `Nonconformity` aggregate (audit entries) | Domain; persistence adapter | Confirmed |
 
 ## Knowledge
@@ -32,29 +32,29 @@ Status: **Confirmed** means the rule is clear as written. **Needs decision** poi
 | ID | Rule | Enforced by | Tested at | Status |
 | --- | --- | --- | --- | --- |
 | K1 | Every SOP document has a version, and every answer cites document, version and excerpt. | `SopDocument` and `Citation` value objects; the question use case | Domain; application; evals | Confirmed |
-| K2 | If no chunk passes the configured similarity threshold, the answer is "not found in the documents", with no text generated by the model. | The threshold rule in the domain; the question use case does not call the LLM in that case | Domain; application with the fake LLM | Needs decision: [OQ-13](#oq-13-knowledge-details) |
-| K3 | The classification output must validate against the schema: a category from the closed taxonomy and a severity from the enum. Up to 2 correction attempts are allowed; after that, the error is explicit. | The classification use case; the taxonomy in the domain | Domain (taxonomy); application with a fake LLM that returns invalid output | Needs decision: [OQ-13](#oq-13-knowledge-details) |
+| K2 | If no chunk passes the configured similarity threshold, the answer is "not found in the documents", with no text generated by the model. | The threshold rule in the domain; the question use case does not call the LLM in that case | Domain; application with the fake LLM | Confirmed ([OQ-13](#oq-13-knowledge-details)) |
+| K3 | The classification output must validate against the schema: a category from the closed taxonomy and a severity from the enum. Up to 2 correction attempts are allowed; after that, the error is explicit. | The classification use case; the taxonomy in the domain | Domain (taxonomy); application with a fake LLM that returns invalid output | Confirmed ([OQ-13](#oq-13-knowledge-details)) |
 
 ## Implicit rules made explicit
 
-Phase 0 found rules that the master prompt implies but does not state. Each one becomes a test like any other rule once the owner confirms it.
+Phase 0 found rules that the master prompt implies but does not state. The owner confirmed them at the phase 0 gate, so each one becomes a test like any other rule.
 
 | ID | Rule | Origin | Status |
 | --- | --- | --- | --- |
 | T7 | Every lot status change records its author, timestamp and reason, as Q7 does for nonconformities. | §5.5 (audit) | Confirmed |
-| T8 | A recalled lot is final: it cannot be consumed, released, quarantined or recalled again. | T5 | Proposed |
-| T9 | The genealogy has no cycles. This holds by construction, because a production step always creates a new output lot and consumes only existing lots; a test documents it. | RF-T2 | Proposed |
-| T10 | A production step consumes at least one input lot and produces exactly one output lot. The output's quantity and unit do not depend on the inputs, because yields vary. | RF-T2 | Proposed |
-| T11 | A recall follows every descendant, however deep. The genealogy depth (5 by default) limits queries only. | T5 and RF-T4 | Proposed |
-| Q8 | Inspection items are well formed: a `YES_NO` item states its conforming answer; a `NUMERIC` item has a minimum not greater than its maximum, both inclusive; a `TEXT` item cannot be critical, because it cannot fail. | RF-Q1 and Q2 | Proposed |
-| Q9 | An answer matches its item type: yes or no for `YES_NO`, a number for `NUMERIC`, non-empty text for `TEXT`. | RF-Q2 | Proposed |
-| Q10 | An inspection keeps a copy of its template's items from the moment it starts. Revising the template later does not change it. | Hotspot H9 | Proposed |
-| Q11 | A corrective action has an owner and a due date. It is completed once, with a completion date that is not in the future. | RF-Q4 | Proposed |
-| K4 | A chunk belongs to exactly one version of one SOP document. Ingesting a new version does not change the chunks of earlier versions. | K1 | Proposed |
+| T8 | A recalled lot is final: it cannot be consumed, released, quarantined or recalled again. | T5 | Confirmed |
+| T9 | The genealogy has no cycles. This holds by construction, because a production step always creates a new output lot and consumes only existing lots; a test documents it. | RF-T2 | Confirmed |
+| T10 | A production step consumes at least one input lot and produces exactly one output lot. The output's quantity and unit do not depend on the inputs, because yields vary. | RF-T2 | Confirmed |
+| T11 | A recall follows every descendant, however deep. The genealogy depth (5 by default) limits queries only. | T5 and RF-T4 | Confirmed |
+| Q8 | Inspection items are well formed: a `YES_NO` item states its conforming answer; a `NUMERIC` item has a minimum not greater than its maximum, both inclusive; a `TEXT` item cannot be critical, because it cannot fail. | RF-Q1 and Q2 | Confirmed |
+| Q9 | An answer matches its item type: yes or no for `YES_NO`, a number for `NUMERIC`, non-empty text for `TEXT`. | RF-Q2 | Confirmed |
+| Q10 | An inspection keeps a copy of its template's items from the moment it starts. Revising the template later does not change it. | Hotspot H9 | Confirmed |
+| Q11 | A corrective action has an owner and a due date. It is completed once, with a completion date that is not in the future. | RF-Q4 | Confirmed |
+| K4 | A chunk belongs to exactly one version of one SOP document. Ingesting a new version does not change the chunks of earlier versions. | K1 | Confirmed |
 
 ## Open questions
 
-Each question lists the options and a recommendation. Answering "accept the recommendations" settles all of them; any single one can be answered differently.
+Each question lists the options and a recommendation. The owner accepted every recommendation on 2026-12-14, and the [decision log](#decision-log) records the outcome.
 
 ### OQ-1: Lot lifecycle
 
@@ -206,4 +206,20 @@ Blocks: phase 4.
 
 When the owner settles an open question, the affected rows above change to Confirmed and the decision is logged here with its date, plus an ADR when the decision is architectural.
 
-No decisions yet.
+On 2026-12-14 the owner approved phase 0 and accepted every recommendation. The approval also confirms the implicit rules T8 to T11, Q8 to Q11 and K4.
+
+| Date | Question | Decision | Follow-up |
+| --- | --- | --- | --- |
+| 2026-12-14 | [OQ-1](#oq-1-lot-lifecycle) | Positive release (option A). A new lot starts as `PENDING_RELEASE`, and only released lots can be consumed. | Glossary: Pending Release and Positive Release |
+| 2026-12-14 | [OQ-2](#oq-2-quantity-semantics) | A lot's quantity is set once and never changes. The available quantity is its own value object, `AvailableQuantity`, which can reach zero (option A). `UN` quantities are whole numbers; `KG` and `L` keep up to 3 decimal places. | |
+| 2026-12-14 | [OQ-3](#oq-3-operations-that-change-several-lots) | A production step and a recall each change their lots in one local transaction, with optimistic locking (option A). | Amendment A9; an ADR in phase 2 |
+| 2026-12-14 | [OQ-4](#oq-4-lot-code-details) | The system generates the code from the plant code, the plant's local date and a counter per plant and day. The 10,000th lot of a day fails with a domain error. | |
+| 2026-12-14 | [OQ-5](#oq-5-when-a-nonconformity-opens) | A nonconformity opens when the inspection is completed, one per failed critical item (option A). | Phase 3 decides how the event travels inside Quality |
+| 2026-12-14 | [OQ-6](#oq-6-initial-severity) | Severity stays not assessed until analysis, and must be assessed before `ACTION_PLANNED` (option A). | |
+| 2026-12-14 | [OQ-7](#oq-7-meaning-of-reopened) | `REOPENED` is a status of its own, reached by a "not effective" check or by a quality manager, who then returns the nonconformity to `OPEN`. `CLOSED` is final. | |
+| 2026-12-14 | [OQ-8](#oq-8-verification-and-closing) | Verification starts only with every corrective action completed; closing needs the latest effectiveness check to be "effective". The check is not dated in the future. | |
+| 2026-12-14 | [OQ-9](#oq-9-inspection-templates-and-their-items) | Templates are revised, never edited in place. An inspection copies the items of its template revision. A used template can be archived but not deleted. | |
+| 2026-12-14 | [OQ-10](#oq-10-lots-unknown-to-quality) | An inspection of a lot missing from the snapshot fails with a "lot not known yet" error. Inspections are allowed in every lot status. | |
+| 2026-12-14 | [OQ-11](#oq-11-lot-events-consumed-by-quality) | Quality also consumes `LotReleased`. A recall has no automatic effect in Quality. | Amendment A10 |
+| 2026-12-14 | [OQ-12](#oq-12-classification-trigger) | Classification is requested automatically when a nonconformity opens, and again on demand. | |
+| 2026-12-14 | [OQ-13](#oq-13-knowledge-details) | At most 3 model calls per classification; a chunk passes when its score is greater than or equal to the threshold; "not found" is a fixed text per language; answers use the latest version of each SOP. | |

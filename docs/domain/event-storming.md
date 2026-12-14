@@ -1,6 +1,6 @@
 # Event storming
 
-This is a textual event storming of QualiTrace: the big picture first, then each bounded context. For each context it lists the commands, the aggregates that accept or reject them, the domain events they produce, the policies that react to events, the read models people use and the hotspots that still need a decision. Terms follow the [glossary](glossary.md). The [invariants review](invariants.md#open-questions) analyzes every hotspot, with options and a recommendation.
+This is a textual event storming of QualiTrace: the big picture first, then each bounded context. For each context it lists the commands, the aggregates that accept or reject them, the domain events they produce, the policies that react to events, the read models people use and the hotspots that needed a decision. Terms follow the [glossary](glossary.md). The [invariants review](invariants.md#open-questions) analyzes every hotspot, with options and a recommendation, and its [decision log](invariants.md#decision-log) records how the owner settled each one.
 
 ## Legend
 
@@ -19,25 +19,27 @@ This is a textual event storming of QualiTrace: the big picture first, then each
 
 The main flow, end to end:
 
-1. A production operator registers a lot of raw material: `LotCreated`.
-2. The operator records a production step that consumes input lots and produces an output lot: `ProductionStepRecorded`, one `LotConsumed` per input lot, and `LotCreated` for the output lot.
-3. A quality manager quarantines a suspect lot: `LotQuarantined`.
-4. Quality updates its lot snapshot from the integration event (policy P2).
-5. A quality inspector inspects the lot with a template: `InspectionStarted`, `InspectionItemAnswered`, `InspectionCompleted`.
-6. A critical item failed, so a nonconformity opens (policy P1): `NonconformityOpened`.
-7. Quality asks Knowledge for a classification suggestion, without blocking (policy P3): `ClassificationSuggested` or `ClassificationUnavailable`.
-8. The quality manager analyzes the nonconformity, assesses its severity and plans corrective actions: `NonconformityAnalysisStarted`, `SeverityAssessed`, `CorrectiveActionPlanned`.
-9. Action owners complete the actions: `CorrectiveActionCompleted`.
-10. The manager verifies effectiveness and closes the nonconformity: `VerificationStarted`, `EffectivenessChecked`, `NonconformityClosed`. A failed check reopens it instead: `NonconformityReopened`.
-11. The lot is released (`LotReleased`). If the problem reached other lots, the lot is recalled with every descendant, with one `LotRecalled` per affected lot.
-12. At any time, someone asks the assistant how a procedure works. The reply is an answer with citations (`QuestionAnswered`) or "not found" (`AnswerNotFound`).
+1. A production operator registers a lot of raw material: `LotCreated`. The lot starts as `PENDING_RELEASE`.
+2. A quality manager releases it for use: `LotReleased` (positive release).
+3. The operator records a production step that consumes released input lots and produces an output lot, which also starts as `PENDING_RELEASE`: `ProductionStepRecorded`, one `LotConsumed` per input lot, and `LotCreated` for the output lot.
+4. A quality manager quarantines a suspect lot: `LotQuarantined`.
+5. Quality updates its lot snapshot from the integration events (policy P2).
+6. A quality inspector inspects the lot with a template: `InspectionStarted`, `InspectionItemAnswered`, `InspectionCompleted`.
+7. A critical item failed, so a nonconformity opens when the inspection is completed (policy P1): `NonconformityOpened`.
+8. Quality asks Knowledge for a classification suggestion, without blocking (policy P3): `ClassificationSuggested` or `ClassificationUnavailable`.
+9. The quality manager analyzes the nonconformity, assesses its severity and plans corrective actions: `NonconformityAnalysisStarted`, `SeverityAssessed`, `CorrectiveActionPlanned`.
+10. Action owners complete the actions: `CorrectiveActionCompleted`.
+11. The manager verifies effectiveness and closes the nonconformity: `VerificationStarted`, `EffectivenessChecked`, `NonconformityClosed`. A "not effective" check reopens it instead: `NonconformityReopened`.
+12. The quarantined lot is released again (`LotReleased`). If the problem reached other lots, it is recalled with every descendant instead, with one `LotRecalled` per affected lot.
+13. At any time, someone asks the assistant how a procedure works. The reply is an answer with citations (`QuestionAnswered`) or "not found" (`AnswerNotFound`).
 
 ```mermaid
 flowchart LR
   subgraph TRC["Traceability"]
-    lotCreated(["LotCreated"]) --> stepRecorded(["ProductionStepRecorded"])
+    lotCreated(["LotCreated"]) --> lotReleased(["LotReleased"])
+    lotReleased --> stepRecorded(["ProductionStepRecorded"])
     stepRecorded --> lotQuarantined(["LotQuarantined"])
-    lotQuarantined --> lotReleased(["LotReleased"])
+    lotQuarantined --> lotReleased
     lotQuarantined --> lotRecalled(["LotRecalled"])
   end
   subgraph QLT["Quality"]
@@ -53,6 +55,7 @@ flowchart LR
   end
   lotCreated -.->|integration event| snapshot
   lotQuarantined -.->|integration event| snapshot
+  lotReleased -.->|integration event| snapshot
   lotRecalled -.->|integration event| snapshot
   ncOpened -->|request, non-blocking| suggested
 ```
@@ -63,10 +66,10 @@ flowchart LR
 
 | Command | Actor | Aggregate | Domain events | Rules |
 | --- | --- | --- | --- | --- |
-| `CreateLot` | Production operator | Lot | `LotCreated` | T1, T2 |
-| `RecordProductionStep` | Production operator | Production step, its input lots and the new output lot | `ProductionStepRecorded`, `LotConsumed` (one per input lot), `LotCreated` (output lot) | T2, T3, T4 |
+| `CreateLot` | Production operator | Lot | `LotCreated` | T1, T2; the lot starts as `PENDING_RELEASE` |
+| `RecordProductionStep` | Production operator | Production step, its input lots and the new output lot | `ProductionStepRecorded`, `LotConsumed` (one per input lot), `LotCreated` (output lot) | T2, T3, T4; input lots must be released, and the output lot starts as `PENDING_RELEASE` |
 | `QuarantineLot` | Quality inspector or quality manager | Lot | `LotQuarantined` | Reason required |
-| `ReleaseLot` | Quality manager | Lot | `LotReleased` | T3, T6 |
+| `ReleaseLot` | Quality manager | Lot | `LotReleased` | T3, T6; from `PENDING_RELEASE` or `QUARANTINED` |
 | `RecallLot` | Quality manager | Lot and all its descendants | `LotRecalled` (one per affected lot) | T5 |
 
 The actors are a proposal. The permission matrix of phase 5 (`docs/operations/security.md`) is the authority on who may do what.
@@ -99,12 +102,12 @@ Integration events published on the `qualitrace.events` exchange: `LotCreated`, 
 | `CompleteInspection` | Quality inspector | Inspection | `InspectionCompleted` (passed or failed) | Q1 |
 | `OpenNonconformity` | Policy P1 | Nonconformity | `NonconformityOpened` | Q2 |
 | `StartAnalysis` | Quality manager | Nonconformity | `NonconformityAnalysisStarted` | Q3, Q7 |
-| `AssessSeverity` | Quality manager | Nonconformity | `SeverityAssessed` | Q5 |
+| `AssessSeverity` | Quality manager | Nonconformity | `SeverityAssessed` | Q5; required before `ACTION_PLANNED` |
 | `PlanCorrectiveAction` | Quality manager | Nonconformity | `CorrectiveActionPlanned` | Q3; owner and due date required |
 | `CompleteCorrectiveAction` | Action owner | Nonconformity | `CorrectiveActionCompleted` | |
-| `StartVerification` | Quality manager | Nonconformity | `VerificationStarted` | Q3, Q4 |
-| `RecordEffectivenessCheck` | Quality manager | Nonconformity | `EffectivenessChecked` (effective or not effective) | Q6 |
-| `CloseNonconformity` | Quality manager | Nonconformity | `NonconformityClosed` | Q3, Q4 |
+| `StartVerification` | Quality manager | Nonconformity | `VerificationStarted` | Q3, Q4; every corrective action completed |
+| `RecordEffectivenessCheck` | Quality manager | Nonconformity | `EffectivenessChecked` (effective or not effective) | Q6; a "not effective" check reopens the nonconformity |
+| `CloseNonconformity` | Quality manager | Nonconformity | `NonconformityClosed` | Q3, Q4; the latest check is effective |
 | `ReopenNonconformity` | Quality manager | Nonconformity | `NonconformityReopened` | Q3 |
 | `RequestClassificationSuggestion` | Quality inspector or manager, or policy P3 | Nonconformity | `ClassificationSuggested` or `ClassificationUnavailable` | RF-Q6, §3.5 |
 
@@ -112,8 +115,8 @@ Corrective actions are modeled as entities inside the nonconformity aggregate. Q
 
 ### Quality policies
 
-- **P1.** Whenever an inspection is completed with failed critical items, open one nonconformity per failed item, unless that item already has one (Q2). The timing is hotspot H6.
-- **P2.** Whenever `LotCreated`, `LotQuarantined` or `LotRecalled` arrives from Traceability, update the lot snapshot. A message that was already processed is ignored (inbox).
+- **P1.** Whenever an inspection is completed with failed critical items, open one nonconformity per failed item, unless that item already has one (Q2). It runs when the inspection is completed ([OQ-5](invariants.md#oq-5-when-a-nonconformity-opens)).
+- **P2.** Whenever `LotCreated`, `LotQuarantined`, `LotReleased` or `LotRecalled` arrives from Traceability, update the lot snapshot. A message that was already processed is ignored (inbox).
 - **P3.** Whenever a nonconformity opens, request a classification suggestion. If Knowledge does not answer, mark the suggestion as unavailable and let people request it again.
 
 ### Quality read models

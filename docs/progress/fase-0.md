@@ -6,7 +6,7 @@ Phase 0 models the domain and records the first decisions. It has no production 
 
 ### Domain
 
-- [Glossary](../domain/glossary.md): 58 terms (19 in Traceability, 21 in Quality, 13 in Knowledge, 5 shared), including the 15 mandatory terms of §2.3. Two more terms [wait for open decisions](../domain/glossary.md#pending-terms).
+- [Glossary](../domain/glossary.md): 58 terms (19 in Traceability, 21 in Quality, 13 in Knowledge, 5 shared), including the 15 mandatory terms of §2.3. Two more terms waited for open decisions; after the gate, the glossary added them as [Pending Release and Positive Release](../domain/glossary.md#traceability).
 - [Event storming](../domain/event-storming.md): the big picture of the main flow, then the commands, aggregates, events, policies (P1 to P3) and read models of each context, with 14 hotspots (H1 to H14).
 - [Invariants](../domain/invariants.md): the 16 rules of §2.4, each with where it will be enforced and tested, plus [10 implicit rules](../domain/invariants.md#implicit-rules-made-explicit) made explicit (T7 to T11, Q8 to Q11 and K4) and [13 open questions](../domain/invariants.md#open-questions), each with options and a recommendation.
 

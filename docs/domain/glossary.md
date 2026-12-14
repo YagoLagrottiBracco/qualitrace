@@ -12,7 +12,7 @@ Every entry follows the format `- **Term** (Português): definition.`, and each 
 - **Raw Material** (Matéria-prima): Material received from outside the plant; it enters the system as a lot without ancestors.
 - **Quantity** (Quantidade): An amount greater than zero together with its unit of measure; quantities in different units are never added or subtracted.
 - **Unit of Measure** (Unidade de medida): The unit of a quantity: `KG` (kilogram), `L` (liter) or `UN` (unit, each).
-- **Lot Status** (Situação do lote): The stage of a lot's lifecycle, which decides what can be done with it; a quarantined lot, for example, cannot be consumed.
+- **Lot Status** (Situação do lote): The stage of a lot's lifecycle, `PENDING_RELEASE`, `RELEASED`, `QUARANTINED` or `RECALLED`, which decides what can be done with the lot.
 - **Available Quantity** (Saldo disponível): The part of a lot's quantity that production steps have not consumed yet.
 - **Production Step** (Etapa de produção): An operation that consumes quantities of one or more input lots and produces a new output lot.
 - **Consumption** (Consumo): The quantity of an input lot used by a production step; it never exceeds the lot's available quantity.
@@ -22,8 +22,10 @@ Every entry follows the format `- **Term** (Português): definition.`, and each 
 - **Ancestor** (Ancestral): A lot from which a given lot was made, directly or through intermediate production steps.
 - **Descendant** (Descendente): A lot made from a given lot, directly or through intermediate production steps.
 - **Genealogy Depth** (Profundidade da genealogia): How many production steps a genealogy query follows from the starting lot; 5 by default.
+- **Pending Release** (Aguardando liberação): The first status of every new lot; the lot cannot be consumed until quality releases it.
 - **Quarantine** (Quarentena): A hold placed on a lot, with a reason, that blocks its consumption until the lot is released or recalled.
 - **Release** (Liberação): The decision, with a written reason, that a lot is fit for use.
+- **Positive Release** (Liberação positiva): The rule that a lot is used only after quality releases it, never by default.
 - **Recall** (Recall): The withdrawal of a lot and all its descendants; each affected lot becomes recalled and is announced by its own event.
 
 ## Quality
@@ -73,10 +75,3 @@ Every entry follows the format `- **Term** (Português): definition.`, and each 
 - **Domain Event** (Evento de domínio): A fact recorded by an aggregate and named in the past tense, such as `LotQuarantined`.
 - **Integration Event** (Evento de integração): A domain event published to other services, with a versioned schema and routing key.
 - **Role** (Papel): A set of permissions given to a user: `PRODUCTION_OPERATOR`, `QUALITY_INSPECTOR`, `QUALITY_MANAGER`, `AUDITOR` or `ADMIN`.
-
-## Pending terms
-
-These terms depend on decisions that are still open after phase 0. They enter the glossary once the decisions are made:
-
-- the name of a lot's first status, before release (for example, `PENDING_RELEASE`);
-- whether a recall is a concept of its own, such as a recall campaign with a scope, or only a lot status.
