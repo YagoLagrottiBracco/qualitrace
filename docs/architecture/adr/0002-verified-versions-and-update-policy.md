@@ -108,6 +108,7 @@ Grouped by area. "Verified on" is the day the version was checked at its source 
 | ESLint | 10.17.0 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/eslint) | Released on 2026-12-11, with `@eslint/js` 10.0.1, its latest release. |
 | typescript-eslint | 8.76.0 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/typescript-eslint) | Released on 2026-12-14. It supports TypeScript up to 6.0. |
 | angular-eslint | 22.8.0 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/angular-eslint) | Released on 2026-11-18. |
+| eslint-plugin-boundaries | 7.4.5 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/eslint-plugin-boundaries) | Released on 2026-11-25. |
 | Prettier | 3.10.3 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/prettier) | Released on 2026-12-14. |
 
 npm runs no install script from a dependency unless `allowScripts` in `package.json` approves it. The four packages that have one (`esbuild`, `@parcel/watcher`, `lmdb` and `msgpackr-extract`) are denied there: their scripts only build or check native binaries, which the packages also ship prebuilt as optional dependencies, and the build and the tests pass without them.

@@ -3,6 +3,7 @@ const eslint = require('@eslint/js');
 const { defineConfig } = require('eslint/config');
 const tseslint = require('typescript-eslint');
 const angular = require('angular-eslint');
+const boundaries = require('./eslint.boundaries');
 
 module.exports = defineConfig([
   { ignores: ['.angular/', 'coverage/', 'dist/', 'storybook-static/'] },
@@ -37,4 +38,5 @@ module.exports = defineConfig([
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
   },
+  ...boundaries,
 ]);
