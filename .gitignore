@@ -1,0 +1,59 @@
+# Operating systems and editors
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+.history/
+
+# Environment and secrets: only .env.example is versioned
+.env
+.env.*
+!.env.example
+
+# Claude Code: per-user files
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Java and Gradle
+.gradle/
+.kotlin/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+out/
+*.class
+hs_err_pid*
+replay_pid*
+
+# Node, Angular, Storybook and Playwright
+node_modules/
+dist/
+.angular/
+coverage/
+storybook-static/
+playwright-report/
+test-results/
+blob-report/
+*.tsbuildinfo
+npm-debug.log*
+
+# Python and uv
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+mutants/
+.mutmut-cache
+
+# Logs
+*.log

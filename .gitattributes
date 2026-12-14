@@ -1,0 +1,21 @@
+# Normalize line endings: LF in the repository and in working trees,
+# except for Windows scripts, which need CRLF to run.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.jar binary
+*.woff binary
+*.woff2 binary
+
+# Generated files: collapsed in GitHub diffs and excluded from language stats
+package-lock.json linguist-generated=true
+uv.lock linguist-generated=true
