@@ -6,6 +6,12 @@ QualiTrace is a study and portfolio project with a strict workflow. The rules be
 
 Phase 0 needs only [Git](https://git-scm.com), [Task](https://taskfile.dev) and [uv](https://docs.astral.sh/uv/). Later phases add Docker, a JDK and Node.js, and the local setup guide (phase 1) lists them.
 
+After cloning, install the Git hooks once. They check whitespace, YAML, merge markers and private keys before each commit, and the commit message after it:
+
+```bash
+task setup
+```
+
 Every check required before a commit runs with:
 
 ```bash
@@ -51,6 +57,8 @@ Why the change was made, when the summary does not make it obvious.
 | `build`, `ci`, `chore`, `perf`, `revert` | Build tooling, pipelines, maintenance, performance and reverts |
 
 Scopes: `traceability`, `quality`, `knowledge`, `gateway`, `web`, `infra`, `contracts`, `ci`, `deps`, `tooling`, `repo`, `release`, `domain`, `architecture`, `adr`, `spec`, `progress`, `learning`, `testing`, `operations` and `docs`.
+
+The `commit-msg` hook and CI check every message with `scripts/commit_msg_check.py`. Merge and revert messages written by GitHub or Git are exempt.
 
 ## Test-driven development
 

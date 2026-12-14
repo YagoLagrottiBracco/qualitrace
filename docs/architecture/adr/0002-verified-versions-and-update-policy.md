@@ -58,11 +58,17 @@ The policy:
 
 ### Verified versions
 
+Grouped by area. "Verified on" is the day the version was checked at its source and pinned.
+
+#### Development tools
+
 | Component | Version | Verified on | Source | Notes |
 | --- | --- | --- | --- | --- |
 | Task | 3.55.0 | 2026-12-14 | [go-task/task releases](https://github.com/go-task/task/releases) | Released on 2026-12-01. Installed with its SHA-256 checksum verified. |
 | uv | 0.13.15 | 2026-12-14 | [astral-sh/uv releases](https://github.com/astral-sh/uv/releases) | Released on 2026-12-12. |
-| Python, for repository tooling | 3.12 or newer | 2026-12-14 | — | A minimum, not a pin: `scripts/docs_check.py` needs only the standard library, and uv provides the interpreter. The services' Python version is pinned in phase 1. |
+| Python, for repository tooling | 3.12 or newer | 2026-12-14 | — | A minimum, not a pin: the scripts in `scripts/` need only the standard library, and uv provides the interpreter. |
+| pre-commit | 4.7.0 | 2026-12-14 | [PyPI](https://pypi.org/project/pre-commit/) | Installed as a uv tool by `task setup`. |
+| pre-commit-hooks | 6.0.0 | 2026-12-14 | [pre-commit/pre-commit-hooks releases](https://github.com/pre-commit/pre-commit-hooks/releases) | Released on 2025-08-09 and still the latest. Pinned to commit `3e8a870` in `.pre-commit-config.yaml`. |
 
 Application dependencies are pinned in phase 1, when they are first used.
 
