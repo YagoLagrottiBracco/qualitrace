@@ -8,7 +8,7 @@ decision-makers: Claude Code, on the owner's delegation (amendment A6)
 
 ## Context and Problem Statement
 
-Each service owns the data of its bounded context ([context map](../context-map.md)). Quality must not read the tables of Traceability: it keeps its own read model of lots, fed by events (master prompt §3.3). The master prompt asks for one database and one user per service (§4), on PostgreSQL with pgvector for Knowledge (§3.1). Keycloak needs a database too ([ADR-0007](0007-authentication-with-keycloak-oidc-and-pkce.md)). The stack runs on a laptop, so its resource use matters.
+Each service owns the data of its bounded context ([context map](../context-map.md)). Quality must not read the tables of Traceability: it keeps its own read model of lots, fed by events (master prompt §3.3). The master prompt asks for one database and one user per service (§4), on PostgreSQL with pgvector for Knowledge (§3.1). Keycloak needs a database too ([ADR-0007](0007-authentication-with-keycloak-oidc-and-pkce.md)). The stack runs on a laptop, so its resource use matters ([ADR-0019](0019-local-environment-with-docker-compose-profiles.md)).
 
 How are the services' databases laid out, and how is their isolation enforced?
 
@@ -44,7 +44,7 @@ Chosen option: **1**, because PostgreSQL enforces the isolation at the database 
 - `REVOKE ALL ON DATABASE … FROM PUBLIC` leaves the connection right to the owner alone, so a service cannot even connect to another service's database.
 - Each owner also owns the `public` schema of its database (PostgreSQL 15 and later give it to the database owner), so the service's own migrations, Flyway or Alembic, create its tables without superuser rights.
 - pgvector is not a trusted extension, so the superuser creates it in `knowledge_db` once. Knowledge then uses it as an ordinary user.
-- [`infra/postgres/init/01-create-databases.sh`](../../../infra/postgres/init/01-create-databases.sh) creates all of this. The image runs it once, when it initializes an empty data directory. The passwords come from `.env`, and psql variables quote every name and password.
+- [`infra/postgres/init/01-create-databases.sh`](../../../infra/postgres/init/01-create-databases.sh) creates all of this. The image runs it once, when it initializes an empty data directory. The passwords come from `.env` ([ADR-0019](0019-local-environment-with-docker-compose-profiles.md)), and psql variables quote every name and password.
 - The superuser serves the init script and the health check only. No service uses it.
 
 ### Consequences
