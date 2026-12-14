@@ -108,4 +108,4 @@ Pull requests are merged with **merge commits** only. Squash and rebase merges a
 ## More Information
 
 - Vincent Driessen, [A successful Git branching model](https://nvie.com/posts/a-successful-git-branching-model/) (gitflow).
-- The day-to-day version of these rules is in the contribution guide, `CONTRIBUTING.md`.
+- The day-to-day version of these rules is in the [contribution guide](../../../CONTRIBUTING.md).

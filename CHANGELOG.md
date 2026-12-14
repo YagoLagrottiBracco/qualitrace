@@ -12,6 +12,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Architecture decision records 0001 (hexagonal architecture and tactical DDD), 0002 (verified versions and update policy), 0003 (monorepo layout, Taskfile and Gradle) and 0015 (commit, branch and release conventions), with a MADR template and an index.
 - `task verify`, `task test:unit` and `task docs:check`. The docs check validates relative links and anchors, ADR statuses and the ADR index, and the glossary's format, size and mandatory terms.
 - The master prompt and its amendments, versioned as the project's specification, and `CLAUDE.md` for AI-assisted sessions.
-- Repository foundations: README, MIT license, security policy, and pull request and issue templates.
+- Repository foundations: README, MIT license, contribution guide, security policy, and pull request and issue templates.
 
 [Unreleased]: https://github.com/YagoLagrottiBracco/qualitrace/commits/develop
