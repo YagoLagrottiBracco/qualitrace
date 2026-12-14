@@ -210,6 +210,25 @@ class AdrCheckTest(DocsTestCase):
             [Problem("docs/architecture/adr/0001-first.md", 1, "missing status in front matter")],
         )
 
+    def test_status_after_other_front_matter_keys_is_found(self) -> None:
+        self.write(
+            "docs/architecture/adr/0001-first.md",
+            "---\ndate: 2026-12-14\nstatus: accepted\n---\n\n# First\n",
+        )
+        self.write(ADR_INDEX, "- [ADR-0001](0001-first.md)\n")
+        self.assertEqual(docs_check.check_adrs(self.root), [])
+
+    def test_status_outside_the_front_matter_is_not_read(self) -> None:
+        self.write(
+            "docs/architecture/adr/0001-first.md",
+            "---\ndate: 2026-12-14\n---\n\nstatus: accepted\n",
+        )
+        self.write(ADR_INDEX, "- [ADR-0001](0001-first.md)\n")
+        self.assertEqual(
+            docs_check.check_adrs(self.root),
+            [Problem("docs/architecture/adr/0001-first.md", 1, "missing status in front matter")],
+        )
+
     def test_adr_with_unknown_status_is_reported_at_the_status_line(self) -> None:
         self.write_adr("0001-first.md", status="approved")
         self.write(ADR_INDEX, "- [ADR-0001](0001-first.md)\n")
