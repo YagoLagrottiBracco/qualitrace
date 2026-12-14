@@ -15,6 +15,9 @@ desktop.ini
 .env.*
 !.env.example
 
+# Task: checksums of the tasks with sources
+.task/
+
 # Claude Code: per-user files
 .claude/settings.local.json
 CLAUDE.local.md

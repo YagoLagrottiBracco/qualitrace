@@ -14,6 +14,9 @@ includes:
   knowledge:
     taskfile: services/knowledge/Taskfile.yml
     dir: services/knowledge
+  web:
+    taskfile: apps/web/Taskfile.yml
+    dir: apps/web
 
 tasks:
   default:
@@ -35,24 +38,28 @@ tasks:
     cmds:
       - task: java:lint
       - task: knowledge:lint
+      - task: web:lint
 
   format:
     desc: Format the code
     cmds:
       - task: java:format
       - task: knowledge:format
+      - task: web:format
 
   typecheck:
     desc: Compile and type-check the code
     cmds:
       - task: java:typecheck
       - task: knowledge:typecheck
+      - task: web:typecheck
 
   arch:
     desc: Run the architecture tests
     cmds:
       - task: java:arch
       - task: knowledge:arch
+      - task: web:arch
 
   test:unit:
     desc: Run the unit tests, the repository tooling's included
@@ -60,6 +67,7 @@ tasks:
       - task: tooling:test
       - task: java:test:unit
       - task: knowledge:test:unit
+      - task: web:test:unit
 
   test:integration:
     desc: Run the integration tests
@@ -92,6 +100,18 @@ tasks:
     desc: Check the docs (relative links and anchors, ADR status and index, glossary)
     cmds:
       - "{{.PYTHON}} scripts/docs_check.py"
+
+  # Web app (Angular)
+
+  storybook:
+    desc: Serve Storybook on http://localhost:6006
+    cmds:
+      - task: web:storybook
+
+  storybook:build:
+    desc: Build the static Storybook into apps/web/storybook-static/
+    cmds:
+      - task: web:storybook:build
 
   # Repository tooling (scripts/)
 

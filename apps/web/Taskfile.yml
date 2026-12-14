@@ -1,0 +1,66 @@
+# Tasks of the web app (Angular, Tailwind CSS and Storybook). The root
+# Taskfile includes them as web:*. Each task first installs the locked npm
+# dependencies, which happens only when package-lock.json has changed.
+version: '3'
+
+tasks:
+  install:
+    desc: Install the locked npm dependencies when the lockfile has changed
+    run: once
+    sources:
+      - package-lock.json
+    generates:
+      - node_modules/.package-lock.json
+    cmds:
+      - npm ci --no-audit --no-fund
+
+  lint:
+    desc: Check the formatting (Prettier) and the lint rules (ESLint)
+    deps: [install]
+    cmds:
+      - npx prettier --check .
+      - npx eslint .
+
+  format:
+    desc: Format the web code (Prettier)
+    deps: [install]
+    cmds:
+      - npx prettier --write .
+
+  typecheck:
+    desc: Compile the app and its templates, and type-check the tests and the stories
+    deps: [install]
+    cmds:
+      - npx ngc -p tsconfig.app.json --noEmit
+      - npx tsc -p tsconfig.spec.json --noEmit
+      - npx tsc -p .storybook/tsconfig.json --noEmit
+
+  arch:
+    desc: Check the Atomic Design boundaries (eslint-plugin-boundaries)
+    deps: [install]
+    cmds:
+      - npx eslint --config eslint.boundaries.js src
+
+  test:unit:
+    desc: Run the web unit tests (Vitest)
+    deps: [install]
+    cmds:
+      - npx ng test --watch=false
+
+  build:
+    desc: Build the web app for production into dist/
+    deps: [install]
+    cmds:
+      - npx ng build
+
+  storybook:
+    desc: Serve Storybook on http://localhost:6006
+    deps: [install]
+    cmds:
+      - npx ng run web:storybook
+
+  storybook:build:
+    desc: Build the static Storybook into storybook-static/
+    deps: [install]
+    cmds:
+      - npx ng run web:build-storybook
