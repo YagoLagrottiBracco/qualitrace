@@ -102,6 +102,9 @@ Grouped by area. "Verified on" is the day the version was checked at its source 
 | tslib | 2.9.1 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/tslib) | Released on 2026-10-30. |
 | Tailwind CSS | 4.3.5 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/tailwindcss) | Released on 2026-11-06, with `@tailwindcss/postcss` at the same version. |
 | PostCSS | 8.5.35 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/postcss) | Released on 2026-12-11. |
+| Storybook | 11.0.5 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/storybook) | Released on 2026-12-11. `@storybook/angular-vite`, `@storybook/addon-a11y` and `@storybook/addon-docs` share this version ([ADR-0009](0009-frontend-stack-angular-tailwind-storybook.md)). |
+| Analog's Vite plugin for Angular | 3.1.0 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/@analogjs/vite-plugin-angular) | Released on 2026-12-09. `@storybook/angular-vite` compiles Angular with it. |
+| Vite | 8.4.3 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/vite) | Released on 2026-12-14. Storybook builds with it. |
 | Vitest | 5.1.2 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/vitest) | Released on 2026-11-25. |
 | jsdom | 31.3.0 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/jsdom) | Released on 2026-12-13. Vitest's test environment. |
 | Testing Library for Angular | 19.7.0 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/@testing-library/angular) | Released on 2026-12-11, with `@testing-library/dom` 10.4.2. |
