@@ -1,7 +1,8 @@
 # QualiTrace tasks: https://taskfile.dev
 #
 # The single entry point for people and for CI (ADR-0003): `task --list` shows
-# every task, and each one delegates to the native tool of its ecosystem.
+# every task, and each one delegates to the native tool of its ecosystem. The
+# tasks without a prefix cover every stack; the prefixed ones cover one stack.
 version: '3'
 
 vars:
@@ -22,18 +23,101 @@ tasks:
       - uv tool install --quiet pre-commit==4.7.0
       - pre-commit install
 
+  # Every stack
+
+  lint:
+    desc: Check formatting and lint rules
+    cmds:
+      - task: java:lint
+
+  format:
+    desc: Format the code
+    cmds:
+      - task: java:format
+
+  typecheck:
+    desc: Compile and type-check the code
+    cmds:
+      - task: java:typecheck
+
+  arch:
+    desc: Run the architecture tests
+    cmds:
+      - task: java:arch
+
+  test:unit:
+    desc: Run the unit tests, the repository tooling's included
+    cmds:
+      - task: tooling:test
+      - task: java:test:unit
+
+  test:integration:
+    desc: Run the integration tests
+    cmds:
+      - task: java:test:integration
+
+  test:
+    desc: Run the architecture, unit and integration tests
+    cmds:
+      - task: arch
+      - task: test:unit
+      - task: test:integration
+
+  check:
+    desc: Run every step of verify except the unit and integration tests (enough for a red commit, ADR-0015)
+    cmds:
+      - task: lint
+      - task: typecheck
+      - task: arch
+      - task: docs:check
+
+  verify:
+    desc: Run every check required before a commit
+    cmds:
+      - task: check
+      - task: test:unit
+      - task: test:integration
+
   docs:check:
     desc: Check the docs (relative links and anchors, ADR status and index, glossary)
     cmds:
       - "{{.PYTHON}} scripts/docs_check.py"
 
-  test:unit:
-    desc: Run the unit tests (in phase 0, the repository tooling tests)
+  # Repository tooling (scripts/)
+
+  tooling:test:
+    desc: Run the tests of the repository tooling
     cmds:
       - "{{.PYTHON}} python -m unittest discover --start-directory scripts --pattern 'test_*.py'"
 
-  verify:
-    desc: Run every check required before a commit
+  # JVM services (Gradle)
+
+  java:lint:
+    desc: Check the Java formatting (Spotless)
     cmds:
-      - task: test:unit
-      - task: docs:check
+      - ./gradlew spotlessCheck
+
+  java:format:
+    desc: Format the Java code (Spotless)
+    cmds:
+      - ./gradlew spotlessApply
+
+  java:typecheck:
+    desc: Compile every Java source set, with Error Prone
+    cmds:
+      - ./gradlew compileAll
+
+  java:arch:
+    desc: Run the ArchUnit tests
+    cmds:
+      - ./gradlew architectureTest
+
+  java:test:unit:
+    desc: Run the Java unit tests
+    cmds:
+      - ./gradlew test
+
+  java:test:integration:
+    desc: Run the Java integration tests
+    cmds:
+      - ./gradlew integrationTest

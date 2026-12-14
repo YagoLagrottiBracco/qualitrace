@@ -64,7 +64,7 @@ The `commit-msg` hook and CI check every message with `scripts/commit_msg_check.
 
 Every behavior goes through the cycle in separate commits:
 
-1. **Red** (`test`): write the test that describes the behavior, run it, and watch it fail for the right reason. If the code under test does not exist yet, add a compile-only skeleton (signatures without logic) so that each test fails on its own. A red commit is exempt only from the test step of `task verify`.
+1. **Red** (`test`): write the test that describes the behavior, run it, and watch it fail for the right reason. If the code under test does not exist yet, add a compile-only skeleton (signatures without logic) so that each test fails on its own. A red commit is exempt only from the test step of `task verify`: `task check` runs every other step, and it must pass.
 2. **Green** (`feat` or `fix`): write the least code that makes the test pass.
 3. **Refactor** (`refactor`): improve the code while the tests stay green.
 
