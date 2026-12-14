@@ -1,0 +1,107 @@
+---
+status: accepted
+date: 2026-12-14
+decision-makers: project owner, Claude Code
+---
+
+# ADR-0002: Verified versions and update policy
+
+## Context and Problem Statement
+
+The stack has many moving parts: Angular, Spring Boot, Spring Cloud, Java, Python, PostgreSQL, RabbitMQ, Keycloak and the tools around them. Version numbers taken from memory or from old tutorials are often wrong or outdated, and incompatible combinations, such as a Spring Cloud release train that does not match Spring Boot, fail late. The owner asked for the most recent stable versions ([amendment A6](../../spec/amendments.md)), and the master prompt forbids pinning a version without checking an official source (§0).
+
+How are versions chosen, recorded and kept up to date?
+
+## Decision Drivers
+
+- The latest stable version, never a guess.
+- Reproducible builds: the same commit always builds the same artifacts.
+- Compatibility between components.
+- Low maintenance: updates arrive as small pull requests that are easy to review.
+- Security: known vulnerabilities are detected (Trivy and OSV-Scanner, §3.6).
+
+## Considered Options
+
+1. Latest stable versions, checked at the official source, pinned exactly and updated by Dependabot
+2. The same, updated by Renovate
+3. Version ranges or floating tags (`^`, `~`, `latest`), resolved at build time
+4. Long-term support lines only, upgraded by hand once or twice a year
+
+## Decision Outcome
+
+Chosen option: **1**. It meets every driver with the least setup on GitHub.
+
+The policy:
+
+1. "Latest stable" means the newest general-availability release (no milestones, release candidates or betas) that is compatible with the rest of the stack on the day it is pinned. For Java, it is the newest LTS release that the chosen Spring Boot version supports (§4).
+2. Every pinned version is checked at its official source on the day it is pinned, and recorded below with the date and the source.
+3. Versions are exact. Lockfiles are committed (`package-lock.json`, `uv.lock` and the Gradle version catalog). Container images use full version tags. GitHub Actions are pinned to a commit SHA, with the version in a comment.
+4. Dependabot opens weekly pull requests, grouped by ecosystem, plus immediate security updates. Patch and minor updates are merged when CI is green. A major update is noted in the table below and, when it changes behavior, gets its own ADR.
+5. A component that cannot be on its latest version, for example because of a compatibility rule, is recorded with the reason.
+
+### Official sources
+
+| Component | Source |
+| --- | --- |
+| npm packages: Angular, TypeScript, Tailwind CSS, Storybook, ESLint, Playwright and others | The npm registry, with `npm view <package> version` |
+| Spring Boot, Spring Cloud and their supported Java versions | [start.spring.io](https://start.spring.io) metadata and the [spring.io](https://spring.io/projects) project pages |
+| Gradle | [gradle.org/releases](https://gradle.org/releases/) |
+| JDK | [jdk.java.net](https://jdk.java.net) and [adoptium.net](https://adoptium.net) (Eclipse Temurin) |
+| Python | [python.org/downloads](https://www.python.org/downloads/) |
+| Python packages | [pypi.org](https://pypi.org) |
+| PostgreSQL | [postgresql.org](https://www.postgresql.org) |
+| pgvector | [pgvector releases](https://github.com/pgvector/pgvector/releases) |
+| RabbitMQ | [rabbitmq.com](https://www.rabbitmq.com) |
+| Keycloak | [keycloak.org](https://www.keycloak.org) |
+| Container images | The official image page on Docker Hub, or the vendor's registry (for example, quay.io for Keycloak) |
+| GitHub Actions, Task, uv and other tools released on GitHub | The project's GitHub releases page |
+
+### Verified versions
+
+| Component | Version | Verified on | Source | Notes |
+| --- | --- | --- | --- | --- |
+| Task | 3.55.0 | 2026-12-14 | [go-task/task releases](https://github.com/go-task/task/releases) | Released on 2026-12-01. Installed with its SHA-256 checksum verified. |
+| uv | 0.13.15 | 2026-12-14 | [astral-sh/uv releases](https://github.com/astral-sh/uv/releases) | Released on 2026-12-12. |
+| Python, for repository tooling | 3.12 or newer | 2026-12-14 | — | A minimum, not a pin: `scripts/docs_check.py` needs only the standard library, and uv provides the interpreter. The services' Python version is pinned in phase 1. |
+
+Application dependencies are pinned in phase 1, when they are first used.
+
+### Consequences
+
+- Good, because no version is invented: every number traces back to a source and a date.
+- Good, because builds are reproducible and updates arrive in small, regular pull requests.
+- Bad, because the table needs care, and a pinned version that falls behind stays visible here until it is updated.
+- Bad, because a fresh release can carry early bugs. The CI gate, and the option to pin the previous patch with a recorded reason, limit the risk.
+
+### Confirmation
+
+- Phase 1 adds the Dependabot configuration and the CI scans (Trivy and OSV-Scanner). The ecosystems Dependabot covers are confirmed then.
+- Reviews reject a version change to a direct dependency that does not update this table.
+- `task docs:check` keeps this ADR's status valid and its links working.
+
+## Pros and Cons of the Options
+
+### Verified, pinned and updated by Dependabot
+
+- Good, because Dependabot is built into GitHub, with no extra app to install, and supports grouped and security updates.
+- Bad, because it is less configurable than Renovate.
+
+### Updated by Renovate
+
+- Good, because it is very configurable (grouping, schedules, a dependency dashboard) and supports many ecosystems.
+- Bad, because it needs an app or a bot to be installed, and its configuration is one more thing to learn.
+
+### Version ranges or floating tags
+
+- Good, because dependencies stay fresh without pull requests.
+- Bad, because builds are not reproducible, and breakages appear without any code change.
+
+### Long-term support lines only
+
+- Good, because upgrades are rarer and the stack is stable.
+- Bad, because it contradicts amendment A6, and the upgrades become large and risky.
+
+## More Information
+
+- [Dependabot documentation](https://docs.github.com/en/code-security/dependabot)
+- Master prompt §0 and §4.
