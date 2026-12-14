@@ -105,8 +105,8 @@ qt-compose exec postgres psql --username postgres --dbname knowledge_db \
 
 ### uv warns "Failed to hardlink files; falling back to full copy"
 
-- **Cause.** uv links packages from its cache into the virtual environment. Links cannot cross file systems, and the repository may sit on another one than the cache, as on the owner's NTFS partition.
-- **Fix.** Nothing breaks. To silence the warning, set `UV_LINK_MODE=copy` in your shell.
+- **Cause.** uv links packages from its cache into the virtual environment, and links cannot cross file systems. The cache sits in the home directory, and the repository may sit on another file system, as on the owner's NTFS partition.
+- **Fix.** The Knowledge project sets `link-mode = "copy"` in its `pyproject.toml`, so uv copies the packages and no longer warns.
 
 ### Executable files lose their executable bit
 
