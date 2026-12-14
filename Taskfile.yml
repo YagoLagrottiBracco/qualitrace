@@ -1,0 +1,33 @@
+# QualiTrace tasks: https://taskfile.dev
+#
+# Phase 0 ships the documentation checks. Phase 1 adds the remaining tasks of
+# master prompt §7 (up, down, reset, test:integration, lint, typecheck, arch, ...).
+version: '3'
+
+vars:
+  # Repository tooling needs only the standard library; uv provides a Python
+  # 3.12+ interpreter even on a machine without one.
+  PYTHON: uv run --no-project --python '>=3.12'
+
+tasks:
+  default:
+    desc: List the available tasks
+    silent: true
+    cmds:
+      - task --list
+
+  docs:check:
+    desc: Check the docs (relative links and anchors, ADR status and index, glossary)
+    cmds:
+      - "{{.PYTHON}} scripts/docs_check.py"
+
+  test:unit:
+    desc: Run the unit tests (in phase 0, the repository tooling tests)
+    cmds:
+      - "{{.PYTHON}} python -m unittest discover --start-directory scripts --pattern 'test_*.py'"
+
+  verify:
+    desc: Run every check required before a commit
+    cmds:
+      - task: test:unit
+      - task: docs:check
