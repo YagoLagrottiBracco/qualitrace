@@ -1,0 +1,18 @@
+# Build context of the images that build from the repository root, such as
+# services/jvm-service.Dockerfile. The Dockerfiles copy only what they need;
+# this file keeps secrets, build outputs and local caches out of the context.
+.env
+.env.*
+!.env.example
+.git/
+.task/
+**/.gradle/
+**/.kotlin/
+**/build/
+**/node_modules/
+**/.angular/
+**/.venv/
+**/__pycache__/
+**/.mypy_cache/
+**/.pytest_cache/
+**/.ruff_cache/

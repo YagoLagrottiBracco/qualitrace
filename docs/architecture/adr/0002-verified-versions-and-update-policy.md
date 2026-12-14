@@ -71,6 +71,8 @@ Grouped by area. "Verified on" is the day the version was checked at its source 
 | Python, for repository tooling | 3.12 or newer | 2026-12-14 | — | A minimum, not a pin: the scripts in `scripts/` need only the standard library, and uv provides the interpreter. |
 | pre-commit | 4.7.0 | 2026-12-14 | [PyPI](https://pypi.org/project/pre-commit/) | Installed as a uv tool by `task setup`. |
 | pre-commit-hooks | 6.0.0 | 2026-12-14 | [pre-commit/pre-commit-hooks releases](https://github.com/pre-commit/pre-commit-hooks/releases) | Released on 2025-08-09 and still the latest. Pinned to commit `3e8a870` in `.pre-commit-config.yaml`. |
+| Docker Engine and Docker Compose | 29.1.3 and 2.40.3 | 2026-12-14 | [docs.docker.com](https://docs.docker.com/engine/release-notes/) | Not pinned: the versions the local stack was verified with. The images set a start interval on their health checks, which needs Docker Engine 25.0 or newer. |
+| Docker Buildx | 0.39.1 | 2026-12-14 | [docker/buildx releases](https://github.com/docker/buildx/releases) | Released on 2026-11-19. BuildKit builds the images, with cache mounts. Ubuntu's `docker.io` package lacks the plugin, so it was installed for the user, with its SHA-256 checksum verified. |
 | SDKMAN | 5.24.0 | 2026-12-14 | [sdkman.io](https://sdkman.io) | Installs the JDK on the owner's machine (amendment A8). Any other way to install JDK 25 works too. |
 
 #### JVM
@@ -130,6 +132,14 @@ npm runs no install script from a dependency unless `allowScripts` in `package.j
 | mypy | 2.4.1 | 2026-12-14 | [PyPI](https://pypi.org/project/mypy/) | Released on 2026-10-28. |
 | pytest | 9.2.0 | 2026-12-14 | [PyPI](https://pypi.org/project/pytest/) | Released on 2026-10-27. |
 | Ruff | 0.17.7 | 2026-12-14 | [PyPI](https://pypi.org/project/ruff/) | Released on 2026-12-10. |
+
+#### Container images
+
+Each image is pinned to its full version tag (policy item 3).
+
+| Component | Version | Verified on | Source | Notes |
+| --- | --- | --- | --- | --- |
+| Eclipse Temurin images | `25.0.5.1_2-jdk-noble` and `25.0.5.1_2-jre-noble` | 2026-12-14 | [Docker Hub](https://hub.docker.com/_/eclipse-temurin) | The JDK image builds the JVM services and the JRE image runs them, both at the JDK version above, on Ubuntu 24.04 (Noble). |
 
 ### Consequences
 
