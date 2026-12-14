@@ -1,0 +1,180 @@
+# The local stack of QualiTrace (ADR-0019). Run it through the Taskfile, which
+# passes the repository's .env (created by `task env:init`):
+#
+#   task up                                   the core profile
+#   task up PROFILES=core,observability,ai    every profile
+#
+# Every published port listens on 127.0.0.1 only.
+name: qualitrace
+
+services:
+  # Core profile: infrastructure
+
+  postgres:
+    image: pgvector/pgvector:1.0.0-pg19-trixie
+    profiles: [core]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run task env:init}
+      TRACEABILITY_DB_PASSWORD: ${TRACEABILITY_DB_PASSWORD:?run task env:init}
+      QUALITY_DB_PASSWORD: ${QUALITY_DB_PASSWORD:?run task env:init}
+      KNOWLEDGE_DB_PASSWORD: ${KNOWLEDGE_DB_PASSWORD:?run task env:init}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?run task env:init}
+    volumes:
+      # From PostgreSQL 18 on, the image keeps its data in a versioned
+      # directory under /var/lib/postgresql.
+      - postgres-data:/var/lib/postgresql
+      - ../postgres/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - 127.0.0.1:5432:5432
+    healthcheck:
+      # Over TCP: on the first start, the image runs the init script on a
+      # server that listens on its socket only.
+      test: [CMD, pg_isready, --host=127.0.0.1, --username=postgres, --dbname=postgres]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+      start_interval: 2s
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+
+  rabbitmq:
+    image: rabbitmq:4.4.1-management-alpine
+    profiles: [core]
+    # A fixed host name keeps the node name, and so its data, across containers.
+    hostname: rabbitmq
+    # The health check runs as the container's user. As root, it could create
+    # the Erlang cookie before the server does, and the server, which runs as
+    # rabbitmq, could not read it.
+    user: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?run task env:init}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?run task env:init}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    ports:
+      - 127.0.0.1:5672:5672
+      - 127.0.0.1:15672:15672
+    healthcheck:
+      # Each check starts an Erlang VM, so it runs less often than the others.
+      test: [CMD, rabbitmq-diagnostics, --quiet, check_port_connectivity]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+      start_interval: 2s
+    deploy:
+      resources:
+        limits:
+          memory: 384m
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    profiles: [core]
+    command: [start-dev, --import-realm]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:?run task env:init}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?run task env:init}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak_db
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?run task env:init}
+      # One issuer for the browser and the services: tokens always name
+      # localhost:8180, and the services may still reach Keycloak by its
+      # name on the Docker network.
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+      KC_METRICS_ENABLED: "true"
+      # The realm file reads the demo users' password from this variable.
+      DEMO_USERS_PASSWORD: ${DEMO_USERS_PASSWORD:?run task env:init}
+    volumes:
+      - ../keycloak/realm-qualitrace.json:/opt/keycloak/data/import/realm-qualitrace.json:ro
+    ports:
+      - 127.0.0.1:8180:8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      # The image has no curl or wget: bash asks the management port directly.
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000
+          && printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+          && head -n 1 <&3 | grep -q '^HTTP/1.1 200'
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+      start_interval: 2s
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+
+  # Core profile: services. Phase 1 ships their skeletons, with health probes.
+
+  gateway:
+    build:
+      context: ../..
+      dockerfile: services/jvm-service.Dockerfile
+      args:
+        SERVICE: gateway
+        PORT: "8080"
+    profiles: [core]
+    ports:
+      - 127.0.0.1:8080:8080
+    deploy:
+      resources:
+        limits:
+          memory: 384m
+
+  traceability:
+    build:
+      context: ../..
+      dockerfile: services/jvm-service.Dockerfile
+      args:
+        SERVICE: traceability
+        PORT: "8081"
+    profiles: [core]
+    ports:
+      - 127.0.0.1:8081:8081
+    deploy:
+      resources:
+        limits:
+          memory: 384m
+
+  quality:
+    build:
+      context: ../..
+      dockerfile: services/jvm-service.Dockerfile
+      args:
+        SERVICE: quality
+        PORT: "8082"
+    profiles: [core]
+    ports:
+      - 127.0.0.1:8082:8082
+    deploy:
+      resources:
+        limits:
+          memory: 384m
+
+  knowledge:
+    build:
+      context: ../../services/knowledge
+    profiles: [core]
+    ports:
+      - 127.0.0.1:8083:8083
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+
+volumes:
+  postgres-data:
+  rabbitmq-data:

@@ -139,6 +139,9 @@ Each image is pinned to its full version tag (policy item 3).
 
 | Component | Version | Verified on | Source | Notes |
 | --- | --- | --- | --- | --- |
+| pgvector image, with PostgreSQL | `1.0.0-pg19-trixie` | 2026-12-14 | [Docker Hub](https://hub.docker.com/r/pgvector/pgvector) | pgvector 1.0.0, released on 2026-12-08, on PostgreSQL 19.0, the current major version, released on 2026-11-19 ([postgresql.org](https://www.postgresql.org/support/versioning/)). Debian 13 (Trixie). |
+| RabbitMQ image | `4.4.1-management-alpine` | 2026-12-14 | [Docker Hub](https://hub.docker.com/_/rabbitmq) | Not the latest release: RabbitMQ 4.4.2 came out on the day of the check, and its official image was not published yet. 4.4.1 was released on 2026-11-16. The management variant serves the web UI. |
+| Keycloak image | `26.8.2` | 2026-12-14 | [quay.io](https://quay.io/repository/keycloak/keycloak) | Released on 2026-11-05 ([keycloak.org](https://www.keycloak.org/downloads)). |
 | Eclipse Temurin images | `25.0.5.1_2-jdk-noble` and `25.0.5.1_2-jre-noble` | 2026-12-14 | [Docker Hub](https://hub.docker.com/_/eclipse-temurin) | The JDK image builds the JVM services and the JRE image runs them, both at the JDK version above, on Ubuntu 24.04 (Noble). |
 | Python image | `3.15.3-slim-trixie` | 2026-12-14 | [Docker Hub](https://hub.docker.com/_/python) | Builds and runs the Knowledge service, at the Python version above, on Debian 13 (Trixie). |
 | uv image | `0.13.15` | 2026-12-14 | [astral-sh/uv packages](https://github.com/astral-sh/uv/pkgs/container/uv) | Provides the `uv` binary to the build stage of the Knowledge image, at the uv version above. |

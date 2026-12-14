@@ -9,6 +9,8 @@ vars:
   # Repository tooling needs only the standard library; uv provides a Python
   # 3.12+ interpreter even on a machine without one.
   PYTHON: uv run --no-project --python '>=3.12'
+  # The local stack (ADR-0019): its Compose file, with the repository's .env.
+  COMPOSE: docker compose --env-file .env --file infra/compose/docker-compose.yml
 
 includes:
   knowledge:
@@ -30,6 +32,52 @@ tasks:
     cmds:
       - uv tool install --quiet pre-commit==4.7.0
       - pre-commit install
+
+  # Local stack (Docker Compose)
+
+  env:init:
+    desc: Create .env from .env.example with new secrets, or add the keys it lacks
+    cmds:
+      - "{{.PYTHON}} scripts/env_init.py"
+
+  up:
+    desc: "Start the local stack and wait until it is healthy (default PROFILES: core)"
+    summary: |
+      Builds the service images, starts the containers of the chosen profiles
+      and waits for their health checks. The profiles are core,
+      observability and ai, for example:
+
+        task up PROFILES=core,observability
+    deps: [env:init]
+    env:
+      COMPOSE_PROFILES: '{{.PROFILES | default "core"}}'
+    cmds:
+      - "{{.COMPOSE}} up --detach --build --wait --wait-timeout 600"
+
+  down:
+    desc: Stop the local stack and keep its data
+    deps: [env:init]
+    cmds:
+      - "{{.COMPOSE}} --profile '*' down --remove-orphans"
+
+  reset:
+    desc: Stop the local stack and delete its data (databases, queues and models)
+    prompt: This deletes the data of the local stack. Continue?
+    deps: [env:init]
+    cmds:
+      - "{{.COMPOSE}} --profile '*' down --volumes --remove-orphans"
+
+  ps:
+    desc: Show the containers of the local stack and their health
+    deps: [env:init]
+    cmds:
+      - "{{.COMPOSE}} --profile '*' ps"
+
+  logs:
+    desc: Follow the logs of the local stack (SERVICE=<name> for one service)
+    deps: [env:init]
+    cmds:
+      - "{{.COMPOSE}} --profile '*' logs --follow {{.SERVICE}}"
 
   # Every stack
 
