@@ -1,6 +1,6 @@
 # Event storming
 
-This is a textual event storming of QualiTrace: the big picture first, then each bounded context. For each context it lists the commands, the aggregates that accept or reject them, the domain events they produce, the policies that react to events, the read models people use and the hotspots that still need a decision. Terms follow the [glossary](glossary.md).
+This is a textual event storming of QualiTrace: the big picture first, then each bounded context. For each context it lists the commands, the aggregates that accept or reject them, the domain events they produce, the policies that react to events, the read models people use and the hotspots that still need a decision. Terms follow the [glossary](glossary.md). The [invariants review](invariants.md#open-questions) analyzes every hotspot, with options and a recommendation.
 
 ## Legend
 
