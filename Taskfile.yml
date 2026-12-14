@@ -149,6 +149,46 @@ tasks:
     cmds:
       - "{{.PYTHON}} scripts/docs_check.py"
 
+  # Tasks of later phases (master prompt §7). Each one fails and names the
+  # phase that brings it, until that phase replaces it.
+
+  test:e2e:
+    desc: Run the end-to-end tests with Playwright (phase 7)
+    cmds:
+      - task: not-yet
+        vars: {TASK_NAME: 'test:e2e', PHASE: '7'}
+
+  contracts:export:
+    desc: Export the OpenAPI contracts to docs/contracts/openapi (phase 2)
+    cmds:
+      - task: not-yet
+        vars: {TASK_NAME: 'contracts:export', PHASE: '2'}
+
+  contracts:check:
+    desc: Fail when an exported contract is out of date (phase 2)
+    cmds:
+      - task: not-yet
+        vars: {TASK_NAME: 'contracts:check', PHASE: '2'}
+
+  demo:seed:
+    desc: Create the demo scenario through the APIs (phase 2)
+    cmds:
+      - task: not-yet
+        vars: {TASK_NAME: 'demo:seed', PHASE: '2'}
+
+  ai:eval:
+    desc: Evaluate the assistant against evals/golden.jsonl (phase 4)
+    cmds:
+      - task: not-yet
+        vars: {TASK_NAME: 'ai:eval', PHASE: '4'}
+
+  not-yet:
+    internal: true
+    silent: true
+    cmds:
+      - echo "task {{.TASK_NAME}} is not available yet; phase {{.PHASE}} brings it." >&2
+      - exit 1
+
   # Web app (Angular)
 
   storybook:
