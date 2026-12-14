@@ -89,6 +89,26 @@ Grouped by area. "Verified on" is the day the version was checked at its source 
 | google-java-format | 2.0.0 | 2026-12-14 | [Maven Central](https://central.sonatype.com/artifact/com.google.googlejavaformat/google-java-format) | Released on 2026-10-30. Spotless runs it. |
 | Spotless Gradle plugin | 8.12.0 | 2026-12-14 | [Gradle Plugin Portal](https://plugins.gradle.org/plugin/com.diffplug.spotless) | Released on 2026-11-21. |
 
+#### Web app
+
+| Component | Version | Verified on | Source | Notes |
+| --- | --- | --- | --- | --- |
+| Node.js | 26.15.0 | 2026-12-14 | [nodejs.org](https://nodejs.org/en/about/previous-releases) | The newest LTS release line, Lithium. This release came out on 2026-12-07. `apps/web/.nvmrc` pins it, and `engine-strict` enforces it. Installed locally with nvm. |
+| npm | 11.21.3 | 2026-12-14 | [npm releases](https://github.com/npm/cli/releases) | The version that Node.js 26.15.0 ships. `packageManager` in `package.json` records it. |
+| Angular | 22.3.3 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/@angular/core) | Released on 2026-12-09. The framework packages (`@angular/core`, `common`, `compiler`, `compiler-cli`, `forms`, `platform-browser` and `router`) share this version. |
+| Angular CLI and build tools | 22.3.1 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/@angular/cli) | Released on 2026-12-09: `@angular/cli` and `@angular/build`. |
+| TypeScript | 6.0.3 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/typescript) | Not the latest: TypeScript 7.0.2 is out, but Angular 22 requires TypeScript 6.0 (`>=6.0 <6.1`), and so does typescript-eslint. 6.0.3 is the newest 6.0 release. |
+| RxJS | 7.8.2 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/rxjs) | The latest stable release, and within Angular's supported range. |
+| tslib | 2.9.1 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/tslib) | Released on 2026-10-30. |
+| Tailwind CSS | 4.3.5 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/tailwindcss) | Released on 2026-11-06, with `@tailwindcss/postcss` at the same version. |
+| PostCSS | 8.5.35 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/postcss) | Released on 2026-12-11. |
+| Vitest | 5.1.2 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/vitest) | Released on 2026-11-25. |
+| jsdom | 31.3.0 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/jsdom) | Released on 2026-12-13. Vitest's test environment. |
+| Testing Library for Angular | 19.7.0 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/@testing-library/angular) | Released on 2026-12-11, with `@testing-library/dom` 10.4.2. |
+| Prettier | 3.10.3 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/prettier) | Released on 2026-12-14. |
+
+npm runs no install script from a dependency unless `allowScripts` in `package.json` approves it. The four packages that have one (`esbuild`, `@parcel/watcher`, `lmdb` and `msgpackr-extract`) are denied there: their scripts only build or check native binaries, which the packages also ship prebuilt as optional dependencies, and the build and the tests pass without them.
+
 #### Python (Knowledge service)
 
 | Component | Version | Verified on | Source | Notes |
