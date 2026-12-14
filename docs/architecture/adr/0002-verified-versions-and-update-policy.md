@@ -80,6 +80,13 @@ Grouped by area. "Verified on" is the day the version was checked at its source 
 | Java (Eclipse Temurin JDK) | 25.0.5.1+2 | 2026-12-14 | [adoptium.net](https://adoptium.net) | Java 25 is the newest LTS release that Spring Boot 4.2 supports: Spring Boot 4.2 supports Java 17 to 27, and Java 27 is not an LTS release. This build was released on 2026-11-18. The Gradle toolchain pins the major version, 25. |
 | Gradle | 9.9.4 | 2026-12-14 | [gradle.org/releases](https://gradle.org/releases/) | Released on 2026-12-10. The wrapper checks the distribution's SHA-256 checksum, and the committed wrapper JAR matches the checksum that Gradle publishes. |
 | Foojay Toolchains plugin | 1.0.0 | 2026-12-14 | [Gradle Plugin Portal](https://plugins.gradle.org/plugin/org.gradle.toolchains.foojay-resolver-convention) | Lets Gradle download JDK 25 on a machine that lacks it. |
+| Spring Boot | 4.2.0 | 2026-12-14 | [start.spring.io](https://start.spring.io) | Released on 2026-11-19, and the default on start.spring.io. Its Gradle plugin builds the executable JARs. Its BOM manages the libraries that Spring Boot supports, such as Spring Framework 7.1, JUnit, AssertJ and Mockito: they take the BOM's versions, which Spring Boot tests together, and are not pinned separately. |
+| JUnit | 6.1.3 | 2026-12-14 | [junit-framework releases](https://github.com/junit-team/junit-framework/releases) | Managed by the Spring Boot BOM, and the latest stable release (2026-08-07). The master prompt names JUnit 5 (§4): JUnit 6 is its next major version, with the same Jupiter programming model. |
+| ArchUnit | 1.5.1 | 2026-12-14 | [Maven Central](https://central.sonatype.com/artifact/com.tngtech.archunit/archunit-junit5) | Released on 2026-09-25. |
+| Error Prone | 2.54.0 | 2026-12-14 | [Maven Central](https://central.sonatype.com/artifact/com.google.errorprone/error_prone_core) | Released on 2026-12-14 ([ADR-0018](0018-java-formatting-and-static-analysis.md)). |
+| Error Prone Gradle plugin | 5.2.0 | 2026-12-14 | [Gradle Plugin Portal](https://plugins.gradle.org/plugin/net.ltgt.errorprone) | Released on 2026-10-30. |
+| google-java-format | 2.0.0 | 2026-12-14 | [Maven Central](https://central.sonatype.com/artifact/com.google.googlejavaformat/google-java-format) | Released on 2026-10-30. Spotless runs it. |
+| Spotless Gradle plugin | 8.12.0 | 2026-12-14 | [Gradle Plugin Portal](https://plugins.gradle.org/plugin/com.diffplug.spotless) | Released on 2026-11-21. |
 
 ### Consequences
 
