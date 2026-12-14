@@ -4,7 +4,7 @@ QualiTrace is a study and portfolio project with a strict workflow. The rules be
 
 ## Before you start
 
-Phase 0 needs only [Git](https://git-scm.com), [Task](https://taskfile.dev) and [uv](https://docs.astral.sh/uv/). Later phases add Docker, a JDK and Node.js, and the local setup guide (phase 1) lists them.
+You need [Git](https://git-scm.com), [Docker](https://docs.docker.com/engine/install/), [Task](https://taskfile.dev) and [uv](https://docs.astral.sh/uv/) to run the stack, plus JDK 25 and Node.js 26.15.0 to develop. The [local setup guide](docs/operations/local-setup.md) gives the exact versions and how to install them.
 
 After cloning, install the Git hooks once. They check whitespace, YAML, merge markers and private keys before each commit, and the commit message after it:
 
@@ -68,7 +68,7 @@ Every behavior goes through the cycle in separate commits:
 2. **Green** (`feat` or `fix`): write the least code that makes the test pass.
 3. **Refactor** (`refactor`): improve the code while the tests stay green.
 
-Test rules (master prompt §6.3): internal ports get fakes, not mocks; each test checks one behavior and its name describes it; clocks are injected; tests never sleep to synchronize and never depend on each other's order.
+Test rules (master prompt §6.3): internal ports get fakes, not mocks; each test checks one behavior and its name describes it; clocks are injected; tests never sleep to synchronize and never depend on each other's order. [ADR-0014](docs/architecture/adr/0014-testing-strategy-and-test-doubles.md) records the details, and the [testing strategy](docs/testing/strategy.md) the targets and the test commands.
 
 ## Hybrid learning mode
 
@@ -90,6 +90,8 @@ A change is done when:
 ## Pull requests
 
 Fill in the template. A phase pull request links its report in `docs/progress/` and waits for the owner's approval, which is the phase gate.
+
+CI must pass. The **CI OK** check sums up every job: commit messages, docs, the Java, Python and web checks, the local stack and the security scans ([CI/CD](docs/operations/ci-cd.md)). Dependabot's pull requests follow the same rules: their commit messages fit the conventions, and they are merged only when CI is green.
 
 ## Releases
 
