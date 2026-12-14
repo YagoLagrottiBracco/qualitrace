@@ -9,6 +9,7 @@ To add an ADR, copy the [template](template.md), take the next free number, and 
 | [0001](0001-hexagonal-architecture-and-ddd.md) | Hexagonal architecture and tactical DDD in every service | Accepted | 2026-12-14 |
 | [0002](0002-verified-versions-and-update-policy.md) | Verified versions and update policy | Accepted | 2026-12-14 |
 | [0003](0003-monorepo-layout-and-taskfile.md) | Monorepo layout, Taskfile as the entry point, and Gradle for the JVM services | Accepted | 2026-12-14 |
+| [0015](0015-commit-branch-and-release-conventions.md) | Commit, branch and release conventions | Accepted | 2026-12-14 |
 
 ## Planned
 
