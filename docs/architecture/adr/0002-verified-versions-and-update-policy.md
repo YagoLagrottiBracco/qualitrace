@@ -36,7 +36,7 @@ The policy:
 1. "Latest stable" means the newest general-availability release (no milestones, release candidates or betas) that is compatible with the rest of the stack on the day it is pinned. For Java, it is the newest LTS release that the chosen Spring Boot version supports (§4).
 2. Every pinned version is checked at its official source on the day it is pinned, and recorded below with the date and the source.
 3. Versions are exact. Lockfiles are committed (`package-lock.json`, `uv.lock` and the Gradle version catalog). Container images use full version tags. GitHub Actions are pinned to a commit SHA, with the version in a comment.
-4. Dependabot opens weekly pull requests, grouped by ecosystem, plus immediate security updates. Patch and minor updates are merged when CI is green. A major update is noted in the table below and, when it changes behavior, gets its own ADR.
+4. Dependabot opens weekly pull requests, grouped by ecosystem, plus immediate security updates. Major updates come in a group of their own. Version updates wait three days after a release (Dependabot's cooldown), which keeps a hijacked release out of the first wave; security updates do not wait. Patch and minor updates are merged when CI is green. A major update is noted in the table below and, when it changes behavior, gets its own ADR.
 5. A component that cannot be on its latest version, for example because of a compatibility rule, is recorded with the reason.
 
 ### Official sources
@@ -169,6 +169,8 @@ The workflow pins each action to a commit SHA, with the version in a comment (po
 | Trivy | 0.77.0 | 2026-12-14 | [aquasecurity/trivy releases](https://github.com/aquasecurity/trivy/releases) | Released on 2026-12-01. Scans the service images and the lockfiles for vulnerabilities, the Dockerfiles for misconfigurations and the repository for secrets. |
 | OSV-Scanner action | 2.7.1 | 2026-12-14 | [google/osv-scanner-action releases](https://github.com/google/osv-scanner-action/releases) | Released on 2026-11-11. Runs OSV-Scanner 2.7.1 on the lockfiles. |
 
+Dependabot updates the actions. It does not update the versions that `ci.yml` passes to them (Task, uv and Trivy), the runner label, `apps/web/.nvmrc` or `services/knowledge/.python-version`: those are updated by hand, together with this table and with the matching image tags.
+
 ### Consequences
 
 - Good, because no version is invented: every number traces back to a source and a date.
@@ -178,7 +180,8 @@ The workflow pins each action to a commit SHA, with the version in a comment (po
 
 ### Confirmation
 
-- Phase 1 adds the Dependabot configuration and the CI scans (Trivy and OSV-Scanner). The ecosystems Dependabot covers are confirmed then.
+- `.github/dependabot.yml` covers GitHub Actions, Gradle (the version catalog, the included `build-logic` build and the wrapper), npm, uv, the Dockerfiles, the Compose file and the pre-commit hooks.
+- [CI](../../../.github/workflows/ci.yml) fails when Trivy finds a high or critical vulnerability that has a fix, in a service image or a lockfile; a high or critical misconfiguration in a Dockerfile; or a secret. It also fails when OSV-Scanner finds a known vulnerability in a lockfile.
 - Reviews reject a version change to a direct dependency that does not update this table.
 - `task docs:check` keeps this ADR's status valid and its links working.
 
