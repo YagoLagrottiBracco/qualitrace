@@ -89,6 +89,18 @@ Grouped by area. "Verified on" is the day the version was checked at its source 
 | google-java-format | 2.0.0 | 2026-12-14 | [Maven Central](https://central.sonatype.com/artifact/com.google.googlejavaformat/google-java-format) | Released on 2026-10-30. Spotless runs it. |
 | Spotless Gradle plugin | 8.12.0 | 2026-12-14 | [Gradle Plugin Portal](https://plugins.gradle.org/plugin/com.diffplug.spotless) | Released on 2026-11-21. |
 
+#### Python (Knowledge service)
+
+| Component | Version | Verified on | Source | Notes |
+| --- | --- | --- | --- | --- |
+| Python | 3.15.3 | 2026-12-14 | [python.org/downloads](https://www.python.org/downloads/) | Released on 2026-12-08. The compiled dependencies, such as pydantic-core and mypy, publish wheels for it. `.python-version` pins it, and uv installs it. |
+| FastAPI | 0.168.1 | 2026-12-14 | [PyPI](https://pypi.org/project/fastapi/) | Released on 2026-12-14. |
+| Pydantic | 2.14.4 | 2026-12-14 | [PyPI](https://pypi.org/project/pydantic/) | Released on 2026-11-19. `uv.lock` pins its core, pydantic-core 2.50.5. |
+| Uvicorn | 0.57.0 | 2026-12-14 | [PyPI](https://pypi.org/project/uvicorn/) | Released on 2026-12-14. |
+| uv_build | 0.13.15 | 2026-12-14 | [PyPI](https://pypi.org/project/uv-build/) | The build backend, at the version of uv. |
+| mypy | 2.4.1 | 2026-12-14 | [PyPI](https://pypi.org/project/mypy/) | Released on 2026-10-28. |
+| Ruff | 0.17.7 | 2026-12-14 | [PyPI](https://pypi.org/project/ruff/) | Released on 2026-12-10. |
+
 ### Consequences
 
 - Good, because no version is invented: every number traces back to a source and a date.
