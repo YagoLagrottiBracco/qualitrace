@@ -1,0 +1,30 @@
+# Architecture decision records
+
+Architecturally significant decisions are recorded here as ADRs, in the [MADR](https://adr.github.io/madr/) format. Every ADR has a status in its front matter: `proposed`, `accepted`, `rejected`, `deprecated` or `superseded by ADR-NNNN`. `task docs:check` fails when an ADR has no valid status or is missing from this index.
+
+To add an ADR, copy the [template](template.md), take the next free number, and add its row to the table below in the same commit.
+
+| ADR | Decision | Status | Date |
+| --- | --- | --- | --- |
+| [0001](0001-hexagonal-architecture-and-ddd.md) | Hexagonal architecture and tactical DDD in every service | Accepted | 2026-12-14 |
+| [0002](0002-verified-versions-and-update-policy.md) | Verified versions and update policy | Accepted | 2026-12-14 |
+| [0003](0003-monorepo-layout-and-taskfile.md) | Monorepo layout, Taskfile as the entry point, and Gradle for the JVM services | Accepted | 2026-12-14 |
+| [0015](0015-commit-branch-and-release-conventions.md) | Commit, branch and release conventions | Accepted | 2026-12-14 |
+
+## Planned
+
+The master prompt (§11) requires the ADRs below. Each one is written in the phase that makes its decision; the phase in parentheses is an estimate.
+
+- 0004 Database per service with PostgreSQL (phase 1)
+- 0005 RabbitMQ and transactional outbox (phase 2)
+- 0006 Inbox for idempotent consumers (phase 3)
+- 0007 Authentication with Keycloak, OIDC and PKCE (phases 1 and 5)
+- 0008 API gateway with Spring Cloud Gateway (phase 5)
+- 0009 Frontend stack: Angular, Tailwind CSS, Storybook and Atomic Design (phases 1 and 6)
+- 0010 Frontend state management (phase 6)
+- 0011 RAG with FastAPI and pgvector (phase 4)
+- 0012 Evaluation strategy for AI features (phase 4)
+- 0013 Resilience policies (phase 5)
+- 0014 Testing strategy and test doubles (phase 1)
+- 0016 Pagination and idempotency conventions (phase 2)
+- 0017 Contract testing approach (phase 4)
