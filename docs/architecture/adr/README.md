@@ -1,0 +1,26 @@
+# Architecture decision records
+
+Architecturally significant decisions are recorded here as ADRs, in the [MADR](https://adr.github.io/madr/) format. Every ADR has a status in its front matter: `proposed`, `accepted`, `rejected`, `deprecated` or `superseded by ADR-NNNN`. `task docs:check` fails when an ADR has no valid status or is missing from this index.
+
+To add an ADR, copy the [template](template.md), take the next free number, and add its row to the table below in the same commit.
+
+| ADR | Decision | Status | Date |
+| --- | --- | --- | --- |
+
+## Planned
+
+The master prompt (§11) requires the ADRs below. Each one is written in the phase that makes its decision; the phase in parentheses is an estimate.
+
+- 0004 Database per service with PostgreSQL (phase 1)
+- 0005 RabbitMQ and transactional outbox (phase 2)
+- 0006 Inbox for idempotent consumers (phase 3)
+- 0007 Authentication with Keycloak, OIDC and PKCE (phases 1 and 5)
+- 0008 API gateway with Spring Cloud Gateway (phase 5)
+- 0009 Frontend stack: Angular, Tailwind CSS, Storybook and Atomic Design (phases 1 and 6)
+- 0010 Frontend state management (phase 6)
+- 0011 RAG with FastAPI and pgvector (phase 4)
+- 0012 Evaluation strategy for AI features (phase 4)
+- 0013 Resilience policies (phase 5)
+- 0014 Testing strategy and test doubles (phase 1)
+- 0016 Pagination and idempotency conventions (phase 2)
+- 0017 Contract testing approach (phase 4)
