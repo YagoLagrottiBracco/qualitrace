@@ -26,3 +26,16 @@ The owner's answers to the kickoff questions, verbatim (pt-BR):
 | A6 | Open technology choices go to the most recent stable option that fits best. The JVM build uses Gradle with the Kotlin DSL ([ADR-0003](../architecture/adr/0003-monorepo-layout-and-taskfile.md)). | §4 |
 | A7 | Red tests, decided by Claude Code on the owner's delegation. Tests for code that does not exist yet ship with compile-only skeletons, so each test fails on its own. Red `test(...)` commits are exempt only from the test step of `task verify`. Details in [ADR-0015](../architecture/adr/0015-commit-branch-and-release-conventions.md). | §6.1 vs §13 (red commit vs green `task verify`), §9 step 2 |
 | A8 | Claude Code may install any tool it needs on the owner's machine. [ADR-0002](../architecture/adr/0002-verified-versions-and-update-policy.md) records the installed versions. | §0 |
+
+## 2026-12-14: phase 0 gate
+
+The owner's answer at the phase 0 gate, verbatim (pt-BR):
+
+> aprovado, aceito as recomendações, pode seguir para a fase 1
+
+The owner accepted the recommendation of each of the 13 open questions. The [decision log](../domain/invariants.md#decision-log) records them all. Two of them change the master prompt:
+
+| ID | Decision | Changes |
+| --- | --- | --- |
+| A9 | A production step and a recall change several `Lot` aggregates in one local transaction, with optimistic locking, as a documented exception to "one aggregate per transaction" ([OQ-3](../domain/invariants.md#oq-3-operations-that-change-several-lots)). An ADR in phase 2 records the exception. | §3.3 |
+| A10 | Quality also consumes `LotReleased`, so its lot snapshot reflects releases ([OQ-11](../domain/invariants.md#oq-11-lot-events-consumed-by-quality)). | §5.2 (consumed events) |
