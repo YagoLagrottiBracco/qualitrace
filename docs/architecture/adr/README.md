@@ -10,6 +10,7 @@ To add an ADR, copy the [template](template.md), take the next free number, and 
 | [0002](0002-verified-versions-and-update-policy.md) | Verified versions and update policy | Accepted | 2026-12-14 |
 | [0003](0003-monorepo-layout-and-taskfile.md) | Monorepo layout, Taskfile as the entry point, and Gradle for the JVM services | Accepted | 2026-12-14 |
 | [0008](0008-api-gateway-with-spring-cloud-gateway.md) | API gateway with Spring Cloud Gateway Server Web MVC | Accepted | 2026-12-14 |
+| [0009](0009-frontend-stack-angular-tailwind-storybook.md) | Frontend stack with Angular, Tailwind CSS, Storybook and Atomic Design | Accepted | 2026-12-14 |
 | [0015](0015-commit-branch-and-release-conventions.md) | Commit, branch and release conventions | Accepted | 2026-12-14 |
 | [0018](0018-java-formatting-and-static-analysis.md) | Java formatting and static analysis with Spotless, google-java-format and Error Prone | Accepted | 2026-12-14 |
 
@@ -21,7 +22,6 @@ The master prompt (§11) requires the ADRs below. Each one is written in the pha
 - 0005 RabbitMQ and transactional outbox (phase 2)
 - 0006 Inbox for idempotent consumers (phase 3)
 - 0007 Authentication with Keycloak, OIDC and PKCE (phases 1 and 5)
-- 0009 Frontend stack: Angular, Tailwind CSS, Storybook and Atomic Design (phases 1 and 6)
 - 0010 Frontend state management (phase 6)
 - 0011 RAG with FastAPI and pgvector (phase 4)
 - 0012 Evaluation strategy for AI features (phase 4)
