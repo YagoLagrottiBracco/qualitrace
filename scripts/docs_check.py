@@ -74,7 +74,10 @@ EXTERNAL_PREFIXES = ("http://", "https://", "mailto:", "tel:", "ftp://", "data:"
 
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 INLINE_CODE = re.compile(r"(`+).+?\1")
-INLINE_LINK = re.compile(r"!?\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+[\"'(][^)]*)?\s*\)")
+# Matches the "](target)" part of inline links and images. Looking only at
+# this part, and not at the link text, also catches the outer target of
+# links that wrap an image, such as badges: [![alt](image)](target).
+INLINE_LINK = re.compile(r"\]\(\s*<?([^)\s>]+)>?(?:\s+[\"'(][^)]*)?\s*\)")
 REFERENCE_DEFINITION = re.compile(r"^ {0,3}\[[^\]]+\]:\s*<?([^\s>]+)>?")
 HTML_TARGET = re.compile(
     r"""<(?:a|img|source)\b[^>]*?\b(?:href|src)\s*=\s*["']([^"']+)["']""", re.IGNORECASE
