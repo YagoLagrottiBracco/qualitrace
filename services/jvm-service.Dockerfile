@@ -16,7 +16,10 @@ COPY services/gateway services/gateway
 COPY services/quality services/quality
 COPY services/traceability services/traceability
 # The cache mount keeps Gradle, the dependencies and the build cache between builds.
-RUN --mount=type=cache,target=/root/.gradle \
+# Compose builds the three JVM images at once. A Gradle build asks for a busy cache
+# lock over localhost, which cannot reach a build in another container, so it gives
+# up after a minute. "locked" lets one build at a time use the cache.
+RUN --mount=type=cache,target=/root/.gradle,sharing=locked \
     sh gradlew --no-daemon --console=plain ":services:${SERVICE}:bootJar" \
     && cp "services/${SERVICE}/build/libs/${SERVICE}.jar" application.jar \
     && java -Djarmode=tools -jar application.jar extract --layers --destination extracted

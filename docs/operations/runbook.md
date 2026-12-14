@@ -65,6 +65,11 @@ qt-compose exec postgres psql --username postgres --dbname knowledge_db \
 - **Cause.** Docker could not find the Buildx plugin, so it built with the legacy builder, which does not support the cache mounts of the Dockerfiles. Ubuntu's `docker.io` package does not include Buildx.
 - **Fix.** Install Buildx: the `docker-buildx` package with Ubuntu's `docker.io`, or `docker-buildx-plugin` with Docker's own packages. `docker buildx version` confirms it.
 
+### A JVM image build fails: "Timeout waiting to lock journal cache"
+
+- **Cause.** Compose builds the three JVM images at once, and their Gradle builds shared one cache mount. When a Gradle build needs a cache lock that another one holds, it asks the holder to release it, over localhost. Docker's default builder runs each build step in its own network namespace, so the request never arrives, and the waiting build gives up after 60 seconds. It failed two of the first three CI runs, where the cache starts empty and the first build holds the lock for more than a minute. With a warm cache, the builds finish sooner, which hid the problem on a developer machine.
+- **Fix.** The cache mount in `services/jvm-service.Dockerfile` sets `sharing=locked`: BuildKit gives the cache to one build at a time, and the other builds wait for it. The three Gradle builds now run one after the other, and the second and third reuse what the first one downloaded. On the owner's machine, with an empty cache, the old Dockerfile failed in the same way after 85 seconds, and the fixed one built the three images in six minutes.
+
 ### RabbitMQ exits at startup with `eacces` on `.erlang.cookie`
 
 - **Cause.** The health check ran as root before the server had started. It created the Erlang cookie in the data volume, owned by root, and the server, which runs as the `rabbitmq` user, could not read it.

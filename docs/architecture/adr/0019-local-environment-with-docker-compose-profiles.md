@@ -66,7 +66,7 @@ The web app's development server (4200) and Storybook (6006) run on the host, ou
 - PostgreSQL: `pg_isready` over TCP, because on the first start the image runs the init script on a server that listens on its socket only.
 - RabbitMQ: `rabbitmq-diagnostics check_port_connectivity`, every 30 seconds, because each check starts an Erlang VM. The container runs as the `rabbitmq` user: as root, the check could create the Erlang cookie before the server did, and the server could not read it.
 
-**Images.** One Dockerfile builds the three JVM services from the repository root, and Knowledge has its own. Both use multi-stage builds with BuildKit cache mounts, run as an unprivileged user, and split the application into layers that change at different rates. Docker Engine 25 or newer is needed for the start interval of the health checks.
+**Images.** One Dockerfile builds the three JVM services from the repository root, and Knowledge has its own. Both use multi-stage builds with BuildKit cache mounts, run as an unprivileged user, and split the application into layers that change at different rates. The three JVM builds take turns with their Gradle cache, because Gradle cannot coordinate its cache locks with a build in another container ([runbook](../../operations/runbook.md#a-jvm-image-build-fails-timeout-waiting-to-lock-journal-cache)). Docker Engine 25 or newer is needed for the start interval of the health checks.
 
 **Memory.** Each container has a limit. Measured on 2026-12-14, idle, with every profile running:
 
@@ -94,7 +94,7 @@ The `core` profile uses about 1.2 GiB, and every profile together about 1.9 GiB.
 - Good, because `task up` gives a newcomer the whole system, healthy, without a single value to invent.
 - Good, because a restart of the `core` profile takes about 90 seconds on the owner's machine, most of it Keycloak's start, and the stack fits in about 2 GiB.
 - Good, because the services run in the images that CI builds and scans.
-- Bad, because the first `task up` on a machine without caches downloads about 5 GB of images, 3.5 GB of them for Ollama alone, and the Gradle and Python dependencies. The first JVM image took about four minutes to build on the owner's machine.
+- Bad, because the first `task up` on a machine without caches downloads about 5 GB of images, 3.5 GB of them for Ollama alone, and the Gradle and Python dependencies. With an empty cache, the three JVM images took about six minutes to build on the owner's machine, one after the other.
 - Bad, because the init scripts and the realm import run only on an empty volume: a change to either needs `task reset`, which deletes the local data.
 - Bad, because Keycloak's development mode, the shared database server and the plain HTTP are not a production setup. A deployment (phase 8) needs its own configuration.
 - Neutral, because Grafana shows no traces until phase 5 settles the trace back end: Jaeger, with a compatible Grafana data source, or Tempo, which the master prompt also allows (§4).

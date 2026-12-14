@@ -36,7 +36,7 @@ task ps
 2. It builds the images of the four services.
 3. It starts the `core` profile and waits until every health check passes. If a container fails or stays unhealthy, the command fails.
 
-The first run downloads the images and the build dependencies. On the owner's machine, the first build of a JVM image took about four minutes; later, `task up` took about 90 seconds. `task ps` lists the containers and their health.
+The first run downloads the images and the build dependencies. The three JVM images take turns with their Gradle cache, so they build one after the other: on the owner's machine, about six minutes with an empty cache. Later, `task up` took about three minutes after a code change, and under 30 seconds when nothing had changed. `task ps` lists the containers and their health.
 
 ### Profiles
 
