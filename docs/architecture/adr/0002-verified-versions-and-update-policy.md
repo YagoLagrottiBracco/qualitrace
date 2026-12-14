@@ -140,6 +140,8 @@ Each image is pinned to its full version tag (policy item 3).
 | Component | Version | Verified on | Source | Notes |
 | --- | --- | --- | --- | --- |
 | Eclipse Temurin images | `25.0.5.1_2-jdk-noble` and `25.0.5.1_2-jre-noble` | 2026-12-14 | [Docker Hub](https://hub.docker.com/_/eclipse-temurin) | The JDK image builds the JVM services and the JRE image runs them, both at the JDK version above, on Ubuntu 24.04 (Noble). |
+| Python image | `3.15.3-slim-trixie` | 2026-12-14 | [Docker Hub](https://hub.docker.com/_/python) | Builds and runs the Knowledge service, at the Python version above, on Debian 13 (Trixie). |
+| uv image | `0.13.15` | 2026-12-14 | [astral-sh/uv packages](https://github.com/astral-sh/uv/pkgs/container/uv) | Provides the `uv` binary to the build stage of the Knowledge image, at the uv version above. |
 
 ### Consequences
 

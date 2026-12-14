@@ -1,0 +1,8 @@
+# The image needs the project files, the lockfile and src/ only.
+.venv/
+tests/
+**/__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+Taskfile.yml
