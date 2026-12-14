@@ -105,6 +105,9 @@ Grouped by area. "Verified on" is the day the version was checked at its source 
 | Vitest | 5.1.2 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/vitest) | Released on 2026-11-25. |
 | jsdom | 31.3.0 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/jsdom) | Released on 2026-12-13. Vitest's test environment. |
 | Testing Library for Angular | 19.7.0 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/@testing-library/angular) | Released on 2026-12-11, with `@testing-library/dom` 10.4.2. |
+| ESLint | 10.17.0 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/eslint) | Released on 2026-12-11, with `@eslint/js` 10.0.1, its latest release. |
+| typescript-eslint | 8.76.0 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/typescript-eslint) | Released on 2026-12-14. It supports TypeScript up to 6.0. |
+| angular-eslint | 22.8.0 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/angular-eslint) | Released on 2026-11-18. |
 | Prettier | 3.10.3 | 2026-12-14 | [npm registry](https://www.npmjs.com/package/prettier) | Released on 2026-12-14. |
 
 npm runs no install script from a dependency unless `allowScripts` in `package.json` approves it. The four packages that have one (`esbuild`, `@parcel/watcher`, `lmdb` and `msgpackr-extract`) are denied there: their scripts only build or check native binaries, which the packages also ship prebuilt as optional dependencies, and the build and the tests pass without them.
