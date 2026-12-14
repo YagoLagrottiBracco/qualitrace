@@ -47,6 +47,12 @@ tasks:
     cmds:
       - npx ng test --watch=false
 
+  serve:
+    desc: Serve the web app on http://localhost:4200, rebuilt on every change
+    deps: [install]
+    cmds:
+      - npx ng serve
+
   build:
     desc: Build the web app for production into dist/
     deps: [install]
