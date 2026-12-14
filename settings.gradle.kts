@@ -18,5 +18,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "qualitrace"
 
+include("services:gateway")
 include("services:quality")
 include("services:traceability")

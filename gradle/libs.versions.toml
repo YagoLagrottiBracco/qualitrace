@@ -3,6 +3,7 @@
 [versions]
 java = "25"
 spring-boot = "4.2.0"
+spring-cloud = "2026.0.0"
 archunit = "1.5.1"
 errorprone = "2.54.0"
 errorprone-gradle-plugin = "5.2.0"
@@ -11,13 +12,15 @@ spotless = "8.12.0"
 
 [libraries]
 spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
+spring-cloud-dependencies = { module = "org.springframework.cloud:spring-cloud-dependencies", version.ref = "spring-cloud" }
 archunit-junit5 = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
 errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
 
-# Managed by the Spring Boot BOM, so they carry no version.
+# Managed by the Spring Boot and Spring Cloud BOMs, so they carry no version.
 spring-boot-starter-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
 spring-boot-starter-webmvc = { module = "org.springframework.boot:spring-boot-starter-webmvc" }
 spring-boot-starter-webmvc-test = { module = "org.springframework.boot:spring-boot-starter-webmvc-test" }
+spring-cloud-starter-gateway-server-webmvc = { module = "org.springframework.cloud:spring-cloud-starter-gateway-server-webmvc" }
 
 # Gradle plugins, as dependencies of the convention plugins in build-logic.
 spring-boot-gradle-plugin = { module = "org.springframework.boot:spring-boot-gradle-plugin", version.ref = "spring-boot" }
