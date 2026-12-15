@@ -1,7 +1,8 @@
 // Conventions for the services built as a hexagon (ADR-0001): the Spring Boot
 // conventions, an ArchUnit suite that fails the build on a layer violation, the
 // libraries of the domain tests, test fixtures for the test data builders and
-// fakes, and the line coverage target of the domain (ADR-0014).
+// fakes, the line coverage target of the domain, and its mutation tests
+// (ADR-0014).
 plugins {
     id("qualitrace.spring-boot-service")
     `java-test-fixtures`
@@ -70,4 +71,50 @@ tasks.named<JacocoCoverageVerification>("jacocoTestCoverageVerification") {
 
 tasks.named<Test>("test") {
     finalizedBy(tasks.named("jacocoTestReport"))
+}
+
+// PIT runs the mutation tests of the domain from its command line, because its
+// Gradle plugin, at 1.19.0, still uses APIs that Gradle 9 deprecates (ADR-0014).
+val pitest = configurations.dependencyScope("pitest")
+val pitestClasspath = configurations.resolvable("pitestClasspath") { extendsFrom(pitest.get()) }
+
+dependencies {
+    // The BOM aligns PIT's JUnit Platform launcher with the tests' JUnit.
+    "pitest"(platform(libs.findLibrary("spring-boot-dependencies").get()))
+    "pitest"(libs.findLibrary("pitest-command-line").get())
+    "pitest"(libs.findLibrary("pitest-junit5-plugin").get())
+}
+
+tasks.register<JavaExec>("pitest") {
+    group = LifecycleBasePlugin.VERIFICATION_GROUP
+    description = "Runs the mutation tests of the domain with PIT."
+    val domainPackage = "com.qualitrace.${project.name}.domain"
+    val domainSources = layout.projectDirectory.dir("src/main/java/${domainPackage.replace('.', '/')}")
+    onlyIf("the domain has code to mutate") { !domainSources.asFileTree.isEmpty }
+    val sourceDir = layout.projectDirectory.dir("src/main/java")
+    val reportDir = layout.buildDirectory.dir("reports/pitest")
+    // With the test fixtures, the test classpath holds the main classes in a
+    // jar, where PIT finds nothing to mutate. The main class directories come
+    // first instead, as the code paths that PIT mutates.
+    val mainClasses = sourceSets.main.map { it.output.classesDirs }
+    classpath(mainClasses, sourceSets.named("test").map { it.runtimeClasspath }, pitestClasspath)
+    mainClass = "org.pitest.mutationtest.commandline.MutationCoverageReport"
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    argumentProviders.add(
+        CommandLineArgumentProvider {
+            listOf(
+                "--targetClasses=$domainPackage.*",
+                "--targetTests=$domainPackage.*",
+                "--sourceDirs=${sourceDir.asFile.absolutePath}",
+                "--mutableCodePaths=${mainClasses.get().files.joinToString(",") { it.absolutePath }}",
+                "--reportDir=${reportDir.get().asFile.absolutePath}",
+                "--outputFormats=HTML,XML",
+                "--timestampedReports=false",
+                "--threads=4",
+                // The mutation score target of the domain (master prompt §1).
+                "--mutationThreshold=80",
+            )
+        },
+    )
+    outputs.dir(reportDir)
 }

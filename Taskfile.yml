@@ -128,6 +128,11 @@ tasks:
     cmds:
       - task: java:test:integration
 
+  test:mutation:
+    desc: Run the mutation tests of the domains, which fail under a score of 80%
+    cmds:
+      - task: java:test:mutation
+
   test:
     desc: Run the architecture, unit and integration tests
     cmds:
@@ -262,3 +267,8 @@ tasks:
     desc: Run the Java integration tests
     cmds:
       - ./gradlew integrationTest
+
+  java:test:mutation:
+    desc: Run the mutation tests of the Java domains with PIT
+    cmds:
+      - ./gradlew pitest

@@ -10,6 +10,8 @@ errorprone-gradle-plugin = "5.2.0"
 google-java-format = "2.0.0"
 jacoco = "0.8.16"
 jqwik = "1.10.2"
+pitest = "1.31.0"
+pitest-junit5-plugin = "1.2.3"
 spotless = "8.12.0"
 
 [libraries]
@@ -20,6 +22,8 @@ errorprone-core = { module = "com.google.errorprone:error_prone_core", version.r
 jacoco-agent = { module = "org.jacoco:org.jacoco.agent", version.ref = "jacoco" }
 jacoco-ant = { module = "org.jacoco:org.jacoco.ant", version.ref = "jacoco" }
 jqwik = { module = "net.jqwik:jqwik", version.ref = "jqwik" }
+pitest-command-line = { module = "org.pitest:pitest-command-line", version.ref = "pitest" }
+pitest-junit5-plugin = { module = "org.pitest:pitest-junit5-plugin", version.ref = "pitest-junit5-plugin" }
 
 # Managed by the Spring Boot and Spring Cloud BOMs, so they carry no version.
 assertj-core = { module = "org.assertj:assertj-core" }

@@ -65,7 +65,7 @@ The Java suites are Gradle JVM test suites, declared once in the convention plug
 - Python: `test_release_is_rejected_when_lot_is_quarantined`.
 - TypeScript: `it('rejects release when the lot is quarantined')`, inside a `describe` named after the unit.
 
-**Targets.** The domain needs 90% line coverage and an 80% mutation score. Coverage is measured with JaCoCo (Gradle's built-in plugin), coverage.py through pytest-cov, and Vitest's V8 provider. From the phase that brings each domain, the build fails below the threshold. Mutation testing comes in phase 7: PIT, mutmut and, when the frontend has logic worth it, Stryker. The phase reports analyze the surviving mutants (§9).
+**Targets.** The domain needs 90% line coverage and an 80% mutation score. Coverage is measured with JaCoCo (Gradle's built-in plugin), coverage.py through pytest-cov, and Vitest's V8 provider. From the phase that brings each domain, the build fails below the threshold. Mutation testing starts with each domain, because the reviews of the hybrid mode point out the surviving mutants (§9): PIT from phase 2, mutmut from phase 4, and Stryker when the frontend has logic worth it. `task test:mutation` runs them, and fails under a mutation score of 80%. It takes minutes rather than seconds, so it runs on demand until phase 7 adds it to CI. The phase reports give the scores and analyze the surviving mutants.
 
 [The testing strategy](../../testing/strategy.md) keeps the targets, the current numbers and the recorded exceptions to the 200 ms rule.
 
@@ -82,7 +82,7 @@ The Java suites are Gradle JVM test suites, declared once in the convention plug
 
 - The Gradle convention plugins declare the suites, and `task test:unit`, `task arch` and `task test:integration` run them, locally and in CI.
 - ArchUnit, import-linter and eslint-plugin-boundaries fail the build on a layer violation.
-- From phase 2, the coverage threshold fails the build. From phase 7, the phase reports include the mutation scores.
+- From phase 2, the coverage threshold fails the build, and the phase reports include the mutation scores. From phase 7, CI runs the mutation tests.
 - Review checks the names, the one behavior per test, and the fakes for internal ports. The Git history shows the red, green and refactor commits ([ADR-0015](0015-commit-branch-and-release-conventions.md)).
 
 ## Pros and Cons of the Options
@@ -110,4 +110,5 @@ The Java suites are Gradle JVM test suites, declared once in the convention plug
 - [Mocks Aren't Stubs](https://martinfowler.com/articles/mocksArentStubs.html), by Martin Fowler, and [The Practical Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html), by Ham Vocke.
 - [Gradle's JVM Test Suite plugin](https://docs.gradle.org/current/userguide/jvm_test_suite_plugin.html), [Gradle's test fixtures](https://docs.gradle.org/current/userguide/java_testing.html#sec:java_test_fixtures) and [Testcontainers](https://testcontainers.com).
 - The master prompt names JUnit 5. The project uses JUnit 6, its next major version, with the same Jupiter programming model ([ADR-0002](0002-verified-versions-and-update-policy.md)).
+- PIT runs from its command line, through a task of the hexagonal convention plugin, because its Gradle plugin, at 1.19.0, still uses APIs that Gradle 9 deprecates. Its [changelog](https://github.com/szpak/gradle-pitest-plugin/blob/master/CHANGELOG.md) lists the fix for its next release, which had not shipped on 2026-12-15.
 - Revisit when fakes become a burden, for example for a port with many methods, or when a unit suite takes more than a few seconds.
