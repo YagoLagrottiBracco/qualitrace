@@ -74,6 +74,8 @@ Test rules (master prompt §6.3): internal ports get fakes, not mocks; each test
 
 The project owner implements the `domain/` packages of Traceability and Quality, and the Knowledge taxonomy and classification rules (master prompt §9). For those parts, the behaviors are written first in `docs/domain/behaviors/`, followed by the failing tests with skeletons. The owner implements them, then asks for a review.
 
+Until the owner's implementation turns those tests green, every commit on the phase branch is exempt from the test step, like a red commit: `task check` passes, and the only failing tests are the ones that the phase report lists as waiting for the owner. Java skeleton classes carry `@SuppressWarnings("DoNotCallSuggester")`, because every one of their methods throws; remove it when you implement the class. [ADR-0015](docs/architecture/adr/0015-commit-branch-and-release-conventions.md#red-commits) has the details.
+
 ## Definition of done
 
 A change is done when:
