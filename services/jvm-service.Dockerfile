@@ -6,7 +6,7 @@
 #   docker build --file services/jvm-service.Dockerfile \
 #     --build-arg SERVICE=traceability --build-arg PORT=8081 .
 
-FROM eclipse-temurin:25.0.5.1_2-jdk-noble AS build
+FROM eclipse-temurin:26.0.2.1_1-jdk-noble AS build
 ARG SERVICE
 WORKDIR /workspace
 COPY gradlew settings.gradle.kts gradle.properties ./
@@ -24,7 +24,7 @@ RUN --mount=type=cache,target=/root/.gradle,sharing=locked \
     && cp "services/${SERVICE}/build/libs/${SERVICE}.jar" application.jar \
     && java -Djarmode=tools -jar application.jar extract --layers --destination extracted
 
-FROM eclipse-temurin:25.0.5.1_2-jre-noble
+FROM eclipse-temurin:26.0.2.1_1-jre-noble
 ARG SERVICE
 ARG PORT
 LABEL org.opencontainers.image.title="qualitrace-${SERVICE}" \
