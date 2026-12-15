@@ -4,6 +4,10 @@ Phase 1 builds the skeleton: the monorepo, the local stack, a health check in ea
 
 ## Gate outcome
 
+On 2026-12-15 the owner approved phase 1 and accepted the recommendation of each of the other three [questions](#questions-for-the-owner). Amendments [A11 to A13](../spec/amendments.md#2026-12-15-phase-1-gate) record them: `develop` becomes the default branch once the phase is released, and the coverage tools, markdownlint-cli2 and actionlint are approved. Phase 2 turns on the coverage threshold and the two linters. Three commits applied the decisions after the review: the amendments, the [CI/CD guide](../operations/ci-cd.md#dependabot), and this section.
+
+The checks behind the gate:
+
 - `task up` from empty volumes (`task reset --yes`, then `task up`) exited without error in 130 seconds, with the images already built. The seven containers of the `core` profile were healthy: PostgreSQL, RabbitMQ, Keycloak, the gateway, Traceability, Quality and Knowledge.
 - With the `observability` profile added, Jaeger, Prometheus and Grafana were healthy too, a test span reached Jaeger through the OpenTelemetry Collector, and Prometheus scraped its five targets.
 - `task verify` is green: lint and formatting, type checks, architecture tests, the docs check, and the unit and integration tests of every stack.
@@ -76,7 +80,7 @@ Requirements: the tools in the [local setup guide](../operations/local-setup.md#
 ```bash
 git clone https://github.com/YagoLagrottiBracco/qualitrace.git
 cd qualitrace
-git switch feature/fase-1-skeleton
+git switch --detach v0.2.0
 task up
 task ps
 ```
@@ -133,10 +137,10 @@ The checks, then the test-first history of the phase:
 ```bash
 task setup
 task verify
-git log --oneline --reverse origin/develop..HEAD | grep -E ' (test|feat)\('
+git log --oneline --reverse --no-merges v0.1.0..v0.2.0 | grep -E ' (test|feat)\('
 ```
 
-Expected from `task verify`: `Ran 79 tests` and `OK` for the tooling, `docs:check passed: 37 Markdown files, 314 relative links, 11 ADRs, 60 glossary terms`, `2 passed` for Knowledge, `6 passed` for the web app, and `BUILD SUCCESSFUL` for Gradle. The log shows each `test` commit before the `feat` commit that makes it pass.
+Expected from `task verify`: `Ran 79 tests` and `OK` for the tooling, `docs:check passed: 37 Markdown files, 320 relative links, 11 ADRs, 60 glossary terms`, `2 passed` for Knowledge, `6 passed` for the web app, and `BUILD SUCCESSFUL` for Gradle. The log shows each `test` commit before the `feat` commit that makes it pass.
 
 An architecture test catches a layer violation. Annotate a class in Traceability's domain with a Spring annotation, run the ArchUnit tests, then remove the class:
 
@@ -171,14 +175,14 @@ On GitHub, the [pull request](https://github.com/YagoLagrottiBracco/qualitrace/p
 | CI duration | 3 min 33 s for the run on 5734921. The jobs run in parallel; the longest, 3 min 22 s, builds the images, starts the stack and scans the images |
 | `task up` duration | 130 seconds from empty volumes with the images built; 197 seconds with the three JVM images rebuilt; 26 seconds when nothing changed |
 | Memory, idle | About 1.2 GiB for the `core` profile, and 1.9 GiB with every profile ([ADR-0019](../architecture/adr/0019-local-environment-with-docker-compose-profiles.md)) |
-| Commits on the branch | 64 before this report: 26 `build`, 16 `docs`, 11 `test`, 7 `feat`, 1 `fix`, 1 `style`, 1 `ci` and 1 `chore` |
+| Commits on the branch | 64 before this report: 26 `build`, 16 `docs`, 11 `test`, 7 `feat`, 1 `fix`, 1 `style`, 1 `ci` and 1 `chore`. The report added 1 `docs` commit, and the gate 3 more |
 
 ## Known technical debt
 
 - **No lockfile for the JVM dependencies.** Gradle resolves them from the version catalog without dependency locking, so only the image scan sees the JARs; the scans of the lockfiles do not. Gradle's dependency locking would close the gap, and phase 2, which adds the first business dependencies, can turn it on.
 - **Checks run by hand.** markdownlint and actionlint ran by hand on every Markdown file and on the workflow. Question 4 proposes to automate them. axe ran by hand on the stories, and joins CI with Storybook's Vitest addon in phase 6. The coverage of the scripts was measured by hand; coverage joins `task verify` with the tools of question 3.
 - **Versions out of Dependabot's reach.** Task, uv and Trivy in the CI workflow, the runner label, `.nvmrc` and `.python-version` are updated by hand ([ADR-0002](../architecture/adr/0002-verified-versions-and-update-policy.md#continuous-integration)).
-- **Dependabot is not active yet.** It reads its configuration from the default branch, `main`, which gets it with the phase 1 release. See question 2.
+- **Dependabot was not active during the phase.** It reads its configuration from the default branch, `main`, which had none. Since the gate, `develop` becomes the default branch once the phase is released (amendment A11), and it has the configuration.
 - **No trace data source in Grafana.** Its Jaeger plugin calls an API that Jaeger 2.23 no longer serves, so traces are read in the Jaeger UI. The services send no telemetry yet: phase 5 connects them and settles the trace back end.
 - **The JVM images build one after the other.** In CI, the second and third Gradle builds took 10 seconds each, from the build cache, and the stack job took 3 min 22 s against 2 min 54 s before the fix. On the development machine, they took 36 and 35 seconds after the first. A shared build stage could build the three services at once, if the wait starts to matter.
 - **actionlint does not know the `ubuntu-26.04` runner label yet**, so its runs ignore that one finding.

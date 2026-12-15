@@ -24,6 +24,7 @@ Phase 1: skeleton and local infrastructure.
 - Architecture decision records 0004 (database per service), 0007 (Keycloak with OIDC and PKCE), 0008 (API gateway), 0009 (frontend stack), 0014 (testing strategy and test doubles), 0018 (Java formatting and static analysis) and 0019 (local environment), and the verified versions of every new component in ADR-0002.
 - The local setup guide, the runbook, the CI/CD guide, the testing strategy, and a README for each service and for the web app.
 - The tasks of later phases (`test:e2e`, `contracts:export`, `contracts:check`, `demo:seed` and `ai:eval`), which name the phase that brings each one.
+- The phase 1 report, and the owner's answers at its gate in amendments A11 to A13 to the master prompt: `develop` becomes the default branch, and the coverage tools, markdownlint-cli2 and actionlint are approved.
 
 ### Changed
 
