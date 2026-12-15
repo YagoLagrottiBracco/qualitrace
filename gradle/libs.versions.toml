@@ -8,6 +8,10 @@ archunit = "1.5.1"
 errorprone = "2.54.0"
 errorprone-gradle-plugin = "5.2.0"
 google-java-format = "2.0.0"
+jacoco = "0.8.16"
+jqwik = "1.10.2"
+pitest = "1.31.0"
+pitest-junit5-plugin = "1.2.3"
 spotless = "8.12.0"
 
 [libraries]
@@ -15,12 +19,22 @@ spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-depe
 spring-cloud-dependencies = { module = "org.springframework.cloud:spring-cloud-dependencies", version.ref = "spring-cloud" }
 archunit-junit5 = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
 errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
+jacoco-agent = { module = "org.jacoco:org.jacoco.agent", version.ref = "jacoco" }
+jacoco-ant = { module = "org.jacoco:org.jacoco.ant", version.ref = "jacoco" }
+jqwik = { module = "net.jqwik:jqwik", version.ref = "jqwik" }
+pitest-command-line = { module = "org.pitest:pitest-command-line", version.ref = "pitest" }
+pitest-junit5-plugin = { module = "org.pitest:pitest-junit5-plugin", version.ref = "pitest-junit5-plugin" }
 
 # Managed by the Spring Boot and Spring Cloud BOMs, so they carry no version.
+assertj-core = { module = "org.assertj:assertj-core" }
 spring-boot-starter-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
 spring-boot-starter-webmvc = { module = "org.springframework.boot:spring-boot-starter-webmvc" }
 spring-boot-starter-webmvc-test = { module = "org.springframework.boot:spring-boot-starter-webmvc-test" }
 spring-cloud-starter-gateway-server-webmvc = { module = "org.springframework.cloud:spring-cloud-starter-gateway-server-webmvc" }
+
+# Spotless takes the formatter's version as a string (ADR-0018). This entry
+# shows the version to Dependabot, which updates the catalog's libraries only.
+google-java-format = { module = "com.google.googlejavaformat:google-java-format", version.ref = "google-java-format" }
 
 # Gradle plugins, as dependencies of the convention plugins in build-logic.
 spring-boot-gradle-plugin = { module = "org.springframework.boot:spring-boot-gradle-plugin", version.ref = "spring-boot" }

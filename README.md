@@ -53,7 +53,7 @@ Every version is the latest stable release at the time it is pinned. Each one is
 | --- | --- | --- |
 | 0 | Discovery and domain: glossary, event storming, context map, invariants, first ADRs | Done in v0.1.0 ([report](docs/progress/fase-0.md)) |
 | 1 | Skeleton and local infrastructure | Done in v0.2.0 ([report](docs/progress/fase-1.md)) |
-| 2 | Traceability service | Planned |
+| 2 | Traceability service | In progress: the domain waits for the owner's implementation ([report](docs/progress/fase-2.md)) |
 | 3 | Quality service | Planned |
 | 4 | Knowledge service: RAG, classification, evals | Planned |
 | 5 | Gateway, security and observability | Planned |

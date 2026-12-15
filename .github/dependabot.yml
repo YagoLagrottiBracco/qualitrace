@@ -111,6 +111,11 @@ updates:
       docker-major:
         patterns: ['*']
         update-types: [major]
+    # Java stays on the newest LTS release that Spring Boot supports (ADR-0002),
+    # so the move to the next LTS release is a decision of its own.
+    ignore:
+      - dependency-name: eclipse-temurin
+        update-types: [version-update:semver-major]
 
   # Images of the local stack (ADR-0019).
   - package-ecosystem: docker-compose

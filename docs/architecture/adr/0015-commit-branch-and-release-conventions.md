@@ -56,7 +56,7 @@ Pull requests are merged with **merge commits** only. Squash and rebase merges a
   - services and apps: `traceability`, `quality`, `knowledge`, `gateway`, `web`;
   - cross-cutting work: `infra`, `contracts`, `ci`, `deps`, `tooling`, `repo`, `release`;
   - documentation: `domain`, `architecture`, `adr`, `spec`, `progress`, `learning`, `testing`, `operations`, `docs` (for changes that span several areas).
-- Atomic: one logical change per commit, and every commit leaves the repository consistent, with `task verify` passing. Red commits are the only exception (below).
+- Atomic: one logical change per commit, and every commit leaves the repository consistent, with `task verify` passing. Red commits, and the commits that follow them while the owner implements in the hybrid mode, are the only exception (below).
 - TDD cycle (§6.1): `test(scope)` is red, `feat(scope)` or `fix(scope)` is green, and `refactor(scope)` follows when it helps. A commit that mixes tests and implementation explains why in its body.
 - Commits made with Claude Code end with a `Co-Authored-By` trailer that names the model.
 
@@ -64,8 +64,10 @@ Pull requests are merged with **merge commits** only. Squash and rebase merges a
 
 - Tests for code that does not exist yet ship with **compile-only skeletons**: the public types and signatures the tests need, with no logic. Java methods throw `UnsupportedOperationException`, and Python functions raise `NotImplementedError`. Each test then fails on its own, for the expected reason, and `task test:unit` lists the failures.
 - A red `test(...)` commit is exempt **only from the test step** of `task verify`. Formatting, linting, compilation, type checking, architecture tests and documentation checks still pass. The phase report lists the expected failing tests.
+- Java skeleton classes suppress Error Prone's `DoNotCallSuggester` check at class level, with a comment, because every one of their methods throws. This is the one exception to the narrowest-scope rule of [ADR-0018](0018-java-formatting-and-static-analysis.md). The suppression goes away with the implementation.
 - The tips of `develop` and `main` are always green, because a feature branch is merged only when `task verify` passes in full.
 - In the hybrid mode, skeletons are a proposal. The owner may change any signature while implementing, as long as the behaviors in `docs/domain/behaviors/` still hold.
+- In the hybrid mode, the red tests wait for the owner (§9, step 4). Until the owner's implementation turns them all green, every commit on the phase branch, the owner's included, has the same exemption as a red commit: `task check` passes, and the only failing tests are the ones that the phase report lists as waiting for the owner. The pull request stays a draft while its CI fails on those tests.
 
 ### Releases and changelog
 

@@ -71,7 +71,9 @@ Every entry follows the format `- **Term** (Português): definition.`, and each 
 ## Shared language
 
 - **Reason** (Motivo / Justificativa): Non-empty text explaining why a lot or a nonconformity changes status; for a release it is also called a justification.
+- **Author** (Autor): The user who gives a command, known by the username in their token; lots, status changes and production steps record it.
 - **Audit Trail** (Trilha de auditoria): The record of every status change of lots and nonconformities, with author, timestamp and reason.
+- **Status Change** (Mudança de situação): One entry of the audit trail: the status before and after, with the reason, the author and the timestamp.
 - **Domain Event** (Evento de domínio): A fact recorded by an aggregate and named in the past tense, such as `LotQuarantined`.
 - **Integration Event** (Evento de integração): A domain event published to other services, with a versioned schema and routing key.
 - **Role** (Papel): A set of permissions given to a user: `PRODUCTION_OPERATOR`, `QUALITY_INSPECTOR`, `QUALITY_MANAGER`, `AUDITOR` or `ADMIN`.
