@@ -39,3 +39,17 @@ The owner accepted the recommendation of each of the 13 open questions. The [dec
 | --- | --- | --- |
 | A9 | A production step and a recall change several `Lot` aggregates in one local transaction, with optimistic locking, as a documented exception to "one aggregate per transaction" ([OQ-3](../domain/invariants.md#oq-3-operations-that-change-several-lots)). An ADR in phase 2 records the exception. | §3.3 |
 | A10 | Quality also consumes `LotReleased`, so its lot snapshot reflects releases ([OQ-11](../domain/invariants.md#oq-11-lot-events-consumed-by-quality)). | §5.2 (consumed events) |
+
+## 2026-12-15: phase 1 gate
+
+The owner's answer at the phase 1 gate, verbatim (pt-BR):
+
+> aprovado, aceito as recomendações, pode seguir para a fase 2
+
+The owner approved phase 1 and accepted the recommendation of each of the other three [questions in the phase 1 report](../progress/fase-1.md#questions-for-the-owner):
+
+| ID | Decision | Changes |
+| --- | --- | --- |
+| A11 | `develop` is the repository's default branch. Dependabot reads its configuration from the default branch and opens its pull requests against it, so its updates, security updates included, reach `main` only through a release, like any other change. Visitors land on `develop`, the unreleased state; the [releases](https://github.com/YagoLagrottiBracco/qualitrace/releases) point to `main`. | None: a repository setting that completes A3 |
+| A12 | JaCoCo, coverage.py through pytest-cov, and Vitest's V8 provider measure the coverage targets, as [ADR-0014](../architecture/adr/0014-testing-strategy-and-test-doubles.md) proposed. | §4 |
+| A13 | markdownlint-cli2 checks the Markdown files and actionlint checks the GitHub Actions workflows, in `task lint` and in CI. An ADR in phase 2 records them. | §4, §7 (`task lint`) |
