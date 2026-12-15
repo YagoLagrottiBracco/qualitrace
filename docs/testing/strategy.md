@@ -47,21 +47,23 @@ Each stack also has its own tasks, such as `task java:test:unit`, `task knowledg
 
 ## Current numbers
 
-Phase 1 has skeletons only, so the counts are small. The phase reports in [`docs/progress/`](../progress/) track how they grow.
+These are the counts of the phase 2 checkpoint, before the project owner implements Traceability's domain (hybrid mode, master prompt §9). The phase reports in [`docs/progress/`](../progress/) track how they grow.
 
 | Codebase | Unit | Integration | Architecture |
 | --- | --- | --- | --- |
 | Repository tooling (`scripts/`) | 79 tests | — | — |
-| Java services | None yet | 6 tests: the liveness and readiness probes of each service | 4 ArchUnit rules: 2 in Traceability and 2 in Quality |
+| Java services | 131 test cases in 88 tests of Traceability's domain, 9 of them property-based. 130 cases wait for the owner's implementation | 6 tests: the liveness and readiness probes of each service | 4 ArchUnit rules: 2 in Traceability and 2 in Quality |
 | Knowledge | 2 tests: the health probes, through `TestClient` | None yet | 2 import-linter contracts |
 | Web app | 6 tests, in 2 files | — | The Atomic Design boundaries, with ESLint |
 
-Line coverage of the repository tooling, measured on 2026-12-14: `commit_msg_check.py` 95%, `docs_check.py` 99% and `env_init.py` 99%. Coverage of the domain starts with the domain code, in phase 2.
+Line coverage of the repository tooling, measured on 2026-12-14: `commit_msg_check.py` 95%, `docs_check.py` 99% and `env_init.py` 99%. Coverage and mutation scores of Traceability's domain start with the owner's implementation.
 
 ## Exceptions to the 200 ms rule
 
 | Test | Time | Reason |
 | --- | --- | --- |
+| The first property-based tests of Traceability's unit suite: the two properties of `AvailableQuantityTest`, and `LotCodeTest.should_read_back_every_code_it_writes` | 0.3 to 1.3 s | A property checks 1,000 generated examples, and the first properties of a run also start jqwik's generators. The round trip of lot codes also generates dates. The other properties took 0.25 s or less. |
+| The first test case of Traceability's unit suite | 0.4 to 0.5 s | It loads AssertJ and JUnit's parameterized tests. The next case of the same test took 1 ms. |
 | The first test of each Angular component spec | 260 to 443 ms | Angular's `TestBed` compiles the component on its first use, and the first Testing Library query by role computes the accessibility tree. In one measurement, rendering took 192 ms and the first query 162 ms. The next tests of the same file take 3 to 28 ms. |
 
-Measured on the owner's machine on 2026-12-14. Outside the unit suites, slow first tests are expected and need no reason: the first ArchUnit rule imports the compiled classes, which takes 1.6 to 2.5 s, and the first test of each integration suite starts a Spring context in 2 to 4.5 s.
+Measured on the owner's machine: the Angular specs on 2026-12-14, and Traceability's tests in two runs on 2026-12-15, against a throwaway implementation of the domain that was deleted afterwards. The owner's implementation will set the real times of Traceability's tests. Outside the unit suites, slow first tests are expected and need no reason: the first ArchUnit rule imports the compiled classes, which takes 1.6 to 2.5 s, and the first test of each integration suite starts a Spring context in 2 to 4.5 s.
