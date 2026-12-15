@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-15
+
 Phase 1: skeleton and local infrastructure.
 
 ### Added
@@ -45,5 +47,6 @@ Phase 0: discovery and domain.
 - The phase 0 report, the first of the per-phase reports in `docs/progress/`.
 - The owner's decisions on the 13 open questions of phase 0, in the invariants' decision log, and amendments A9 and A10 to the master prompt. The glossary gains Pending Release and Positive Release.
 
-[Unreleased]: https://github.com/YagoLagrottiBracco/qualitrace/compare/v0.1.0...develop
+[Unreleased]: https://github.com/YagoLagrottiBracco/qualitrace/compare/v0.2.0...develop
+[0.2.0]: https://github.com/YagoLagrottiBracco/qualitrace/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/YagoLagrottiBracco/qualitrace/releases/tag/v0.1.0
