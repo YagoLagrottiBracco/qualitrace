@@ -9,13 +9,13 @@ To run the stack, you need Git, Docker, Task and uv. The services are built insi
 | Tool | Version | Used for | How to install |
 | --- | --- | --- | --- |
 | [Git](https://git-scm.com/downloads) | Any recent release | Cloning the repository | The package manager of your system |
-| [Docker Engine](https://docs.docker.com/engine/install/) | 25.0 or newer | Running the stack. The health checks use a start interval, which needs Engine 25.0. | Docker Desktop on macOS and Windows; Docker Engine on Linux |
+| [Docker Engine](https://docs.docker.com/engine/install/) | 25.0 or newer | Running the stack, and the workflow linter in `task lint`. The health checks use a start interval, which needs Engine 25.0. | Docker Desktop on macOS and Windows; Docker Engine on Linux |
 | Docker Compose | Version 2 or newer | `task up` and the other stack commands | Included with Docker Desktop and Docker's own packages. With Ubuntu's `docker.io` package, install `docker-compose-v2`. |
 | Docker Buildx | Any recent release | Building the images with BuildKit, which their cache mounts require | Included with Docker Desktop and Docker's own packages. With Ubuntu's `docker.io` package, install `docker-buildx`. |
 | [Task](https://taskfile.dev/installation/) | 3.55.0 | Every command of the project | One of the installers on its site |
 | [uv](https://docs.astral.sh/uv/getting-started/installation/) | 0.13.15 | The repository scripts and the Knowledge service. It installs the Python they need. | The standalone installer on its site |
 | JDK (Eclipse Temurin) | 25 | Building and testing the Java services | [SDKMAN](https://sdkman.io): `sdk install java 25.0.5.1+2-tem`, or a package from [adoptium.net](https://adoptium.net) |
-| [Node.js](https://nodejs.org) | 26.15.0 | The web app and Storybook | [nvm](https://github.com/nvm-sh/nvm): `nvm install` in `apps/web`, which reads `.nvmrc` |
+| [Node.js](https://nodejs.org) | 26.15.0 | The web app, Storybook and the Markdown linter | [nvm](https://github.com/nvm-sh/nvm): `nvm install` in `apps/web`, which reads `.nvmrc` |
 
 [ADR-0002](../architecture/adr/0002-verified-versions-and-update-policy.md) records the exact versions the project was verified with. On Linux, your user needs access to the Docker daemon, for example through the `docker` group.
 
@@ -77,7 +77,7 @@ Phase 1 serves only the health endpoints; the APIs arrive from phase 2.
 
 ## Develop
 
-Install the Git hooks once. They check whitespace, YAML, merge markers and private keys before each commit, and the commit message after it:
+Install the Git hooks once. They check whitespace, YAML, merge markers, private keys, the Markdown style and the GitHub Actions workflows before each commit, and the commit message after it:
 
 ```bash
 task setup

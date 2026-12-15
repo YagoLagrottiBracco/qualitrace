@@ -1,0 +1,24 @@
+// markdownlint-cli2 settings for the whole repository (ADR-0020). `task docs:lint`
+// runs it through pre-commit, and so does every commit that changes Markdown.
+{
+  "config": {
+    // Line length is not limited: a paragraph stays on one line, so a change
+    // to a sentence shows as a change to one line in a diff.
+    "MD013": false,
+    // A heading may repeat under different parents, such as "Added" under each
+    // release of the changelog, or "Cause" and "Fix" in the runbook.
+    "MD024": { "siblings_only": true }
+  },
+  "overrides": [
+    {
+      // GitHub shows the title of a pull request above its body, so the
+      // template starts at level 2.
+      "filter": [".github/pull_request_template.md"],
+      "config": { "MD041": { "level": 2 } },
+      "combine": "merge"
+    }
+  ],
+  // The master prompt stays exactly as the owner wrote it.
+  "ignores": ["docs/spec/master-prompt.pt-BR.md"],
+  "gitignore": true
+}
