@@ -40,6 +40,7 @@ One report per phase: what was delivered, the decisions, how to verify, metrics,
 
 - [Phase 0](progress/fase-0.md): discovery and domain.
 - [Phase 1](progress/fase-1.md): skeleton and local infrastructure.
+- [Phase 2](progress/fase-2.md): Traceability, in progress.
 
 ## Coming in later phases
 
