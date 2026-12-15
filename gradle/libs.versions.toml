@@ -8,6 +8,7 @@ archunit = "1.5.1"
 errorprone = "2.54.0"
 errorprone-gradle-plugin = "5.2.0"
 google-java-format = "2.0.0"
+jacoco = "0.8.16"
 spotless = "8.12.0"
 
 [libraries]
@@ -15,6 +16,8 @@ spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-depe
 spring-cloud-dependencies = { module = "org.springframework.cloud:spring-cloud-dependencies", version.ref = "spring-cloud" }
 archunit-junit5 = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
 errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
+jacoco-agent = { module = "org.jacoco:org.jacoco.agent", version.ref = "jacoco" }
+jacoco-ant = { module = "org.jacoco:org.jacoco.ant", version.ref = "jacoco" }
 
 # Managed by the Spring Boot and Spring Cloud BOMs, so they carry no version.
 spring-boot-starter-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }

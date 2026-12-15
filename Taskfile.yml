@@ -254,9 +254,9 @@ tasks:
       - ./gradlew architectureTest
 
   java:test:unit:
-    desc: Run the Java unit tests
+    desc: Run the Java unit tests, and check the domain's line coverage
     cmds:
-      - ./gradlew test
+      - ./gradlew test jacocoTestCoverageVerification
 
   java:test:integration:
     desc: Run the Java integration tests

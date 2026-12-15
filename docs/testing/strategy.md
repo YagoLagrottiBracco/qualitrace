@@ -35,14 +35,14 @@ Other rules:
 
 | Command | What it runs |
 | --- | --- |
-| `task test:unit` | The unit tests of every stack: the repository tooling, the Java services, Knowledge and the web app |
+| `task test:unit` | The unit tests of every stack: the repository tooling, the Java services, Knowledge and the web app. It fails when the line coverage of a Java domain is under 90% |
 | `task arch` | The architecture tests: ArchUnit, import-linter and eslint-plugin-boundaries |
 | `task test:integration` | The integration tests of the Java services |
 | `task test` | The architecture, unit and integration tests |
 | `task check` | Every check except the unit and integration tests: formatting, lint, types, architecture and docs. Enough for a red commit ([ADR-0015](../architecture/adr/0015-commit-branch-and-release-conventions.md)) |
 | `task verify` | `task check`, then the unit and integration tests: required before every commit |
 
-Each stack also has its own tasks, such as `task java:test:unit`, `task knowledge:test:unit`, `task web:test:unit` and `task tooling:test`. `task --list` shows them all. Gradle writes HTML reports to `services/<service>/build/reports/tests/<suite>/index.html`.
+Each stack also has its own tasks, such as `task java:test:unit`, `task knowledge:test:unit`, `task web:test:unit` and `task tooling:test`. `task --list` shows them all. Gradle writes HTML reports to `services/<service>/build/reports/tests/<suite>/index.html`, and JaCoCo writes the coverage report of each Java domain to `services/<service>/build/reports/jacoco/test/html/index.html`.
 
 ## Current numbers
 
