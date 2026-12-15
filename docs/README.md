@@ -12,6 +12,7 @@ QualiTrace's documentation lives with the code (docs as code) and is written in 
 - [Glossary](domain/glossary.md): the ubiquitous language, in English with Portuguese synonyms.
 - [Event storming](domain/event-storming.md): commands, events, aggregates, policies and hotspots.
 - [Invariants](domain/invariants.md): the business rules, where each one is enforced, and the open questions.
+- Behaviors of the Traceability aggregates, in Given/When/Then form, with the test that checks each one: the [lot](domain/behaviors/traceability-lot.md) and the [production step](domain/behaviors/traceability-production-step.md).
 
 ## Architecture
 
@@ -46,4 +47,4 @@ One report per phase: what was delivered, the decisions, how to verify, metrics,
 - `contracts/`: OpenAPI documents and event schemas.
 - `operations/security.md`: the matrix of roles and permissions per endpoint.
 - `learning/`: one note per pattern used in the project.
-- `domain/behaviors/`: the Given/When/Then behaviors of each aggregate.
+- More of `domain/behaviors/`: the Given/When/Then behaviors of the Quality aggregates and of the Knowledge classification rules.
