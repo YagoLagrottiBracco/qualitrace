@@ -6,6 +6,12 @@
 #   docker build --file services/jvm-service.Dockerfile \
 #     --build-arg SERVICE=traceability --build-arg PORT=8081 .
 
+# Gradle dependencies to start the build with: an image whose /modules-2 is a copy
+# of the caches/modules-2 folder of a Gradle user home. CI passes the dependencies
+# that its Java job downloaded (docs/operations/ci-cd.md). The default is none.
+ARG GRADLE_DEPENDENCIES=scratch
+FROM ${GRADLE_DEPENDENCIES} AS gradle-dependencies
+
 FROM eclipse-temurin:25.0.5.1_2-jdk-noble AS build
 ARG SERVICE
 WORKDIR /workspace
@@ -19,8 +25,12 @@ COPY services/traceability services/traceability
 # Compose builds the three JVM images at once. A Gradle build asks for a busy cache
 # lock over localhost, which cannot reach a build in another container, so it gives
 # up after a minute. "locked" lets one build at a time use the cache.
+# Given dependencies serve as Gradle's read-only dependency cache: Gradle reads
+# what it finds there, and downloads the rest into the cache mount.
 RUN --mount=type=cache,target=/root/.gradle,sharing=locked \
-    sh gradlew --no-daemon --console=plain ":services:${SERVICE}:bootJar" \
+    --mount=type=bind,from=gradle-dependencies,target=/gradle-dependencies \
+    if [ -d /gradle-dependencies/modules-2 ]; then export GRADLE_RO_DEP_CACHE=/gradle-dependencies; fi \
+    && sh gradlew --no-daemon --console=plain ":services:${SERVICE}:bootJar" \
     && cp "services/${SERVICE}/build/libs/${SERVICE}.jar" application.jar \
     && java -Djarmode=tools -jar application.jar extract --layers --destination extracted
 
