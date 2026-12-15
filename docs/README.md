@@ -38,6 +38,7 @@ QualiTrace's documentation lives with the code (docs as code) and is written in 
 One report per phase: what was delivered, the decisions, how to verify, metrics, known debts and the open questions for the project owner.
 
 - [Phase 0](progress/fase-0.md): discovery and domain.
+- [Phase 1](progress/fase-1.md): skeleton and local infrastructure.
 
 ## Coming in later phases
 
