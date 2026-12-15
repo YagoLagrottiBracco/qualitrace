@@ -18,6 +18,7 @@ To add an ADR, copy the [template](template.md), take the next free number, and 
 | [0018](0018-java-formatting-and-static-analysis.md) | Java formatting and static analysis with Spotless, google-java-format and Error Prone | Accepted | 2026-12-14 |
 | [0019](0019-local-environment-with-docker-compose-profiles.md) | Local environment with Docker Compose profiles, generated secrets and health checks | Accepted | 2026-12-14 |
 | [0020](0020-markdown-and-workflow-linting.md) | Markdown and workflow linting with markdownlint-cli2 and actionlint, through pre-commit hooks | Accepted | 2026-12-15 |
+| [0021](0021-gradle-dependencies-of-ci-image-builds.md) | Gradle dependencies of the image builds in CI: saved by the Java job, read by the images as a read-only cache | Accepted | 2026-12-15 |
 
 ## Planned
 

@@ -18,10 +18,10 @@ The jobs run in parallel, on GitHub's Ubuntu 26.04 runner.
 | --- | --- |
 | Commit messages | `scripts/commit_msg_check.py` on every commit of the pull request: the Conventional Commits format, the types and scopes of ADR-0015, and the length of the summary. Pull requests only. |
 | Docs and repository tooling | `task docs:check`, `task docs:lint` (markdownlint-cli2) and `task ci:lint` (actionlint, with ShellCheck), then Ruff, mypy and the tests on the scripts in `scripts/` |
-| Java | Formatting, compilation with Error Prone, the ArchUnit tests, then the unit and integration tests of the gateway, Traceability and Quality. The test reports are kept when a test fails. |
+| Java | Formatting, compilation with Error Prone, the ArchUnit tests, then the unit and integration tests of the gateway, Traceability and Quality. The test reports are kept when a test fails. After a change to the build files, the job saves the Gradle dependencies for the image builds. |
 | Python | Ruff, mypy, import-linter and the unit tests of Knowledge |
 | Web app and Storybook | Prettier, ESLint, the type check, the Atomic Design boundaries, the Vitest tests, the production build and the static Storybook, which is kept as an artifact for seven days |
-| Images, local stack and image scan | `task up`: it builds the four service images, starts the `core` profile and waits for every health check (the gate of phase 1). Then Trivy scans the service images. The container logs are kept when the job fails. |
+| Images, local stack and image scan | `task up`: it builds the four service images, the JVM ones from the Gradle dependencies that the Java job saved, starts the `core` profile and waits for every health check (the gate of phase 1). Then Trivy scans the service images. The container logs are kept when the job fails. |
 | Dependency, secret and configuration scan | Trivy scans the lockfiles for vulnerabilities, the Dockerfiles for misconfigurations and the whole repository for secrets. OSV-Scanner checks the lockfiles against the OSV database. |
 | CI OK | Fails unless every other job succeeded or was skipped. Branch protection requires this one check, so adding a job never needs a settings change. |
 
@@ -29,11 +29,23 @@ The scans fail the build on high and critical findings. The vulnerability scans 
 
 The Java services have no lockfile: the version catalog pins their direct dependencies, and the Spring Boot BOM the rest. The repository scans therefore do not see the Java libraries. The image scan does, because Trivy reads the JARs inside the images.
 
+## Dependencies of the JVM image builds
+
+Every runner starts with empty caches. On its own, each run would download every library and plugin of the three JVM services to build their images, and one run of phase 1 met the rate limit of Maven Central that way ([runbook](runbook.md#a-jvm-image-build-fails-in-ci-received-status-code-429-from-server-too-many-requests)). The Java job downloads the same dependencies anyway, so the image builds use its copy ([ADR-0021](../architecture/adr/0021-gradle-dependencies-of-ci-image-builds.md)):
+
+1. **Look up.** Before its build, the Java job checks whether the GitHub Actions cache already holds the dependencies of the current build files: the version catalog, the wrapper properties and the `*.gradle.kts` files.
+2. **Save.** If it does not, and the build passes, the job saves the `modules-2` folder of its Gradle cache, without Gradle's lock files.
+3. **Restore.** The stack job restores that entry or, after a change to the build files, the newest older one. It imports the folder as the image `qualitrace-gradle-dependencies:ci`, and sets `GRADLE_DEPENDENCIES` to that name.
+4. **Build.** The JVM builds mount the image as Gradle's read-only dependency cache and download only what it lacks. Where the variable is not set, as on a developer's machine, they build as usual.
+
+The step "Restore the Gradle dependencies that the Java job saved" of the stack job names the key it restored, or says that it found none. To throw the saved entries away, list them with `gh cache list --key gradle-dependencies-` and delete each one with `gh cache delete <id>`.
+
 ## Security of the workflow
 
 - The workflow's token can only read the repository (`permissions: contents: read`), and the checkout does not keep the token in the Git configuration.
 - Every action is pinned to a commit SHA, with its version in a comment, so a moved tag cannot change what runs. [ADR-0002](../architecture/adr/0002-verified-versions-and-update-policy.md#continuous-integration) records the versions.
 - The workflow uses no secrets, so pull requests from forks and from Dependabot run the same checks.
+- Only a run on `develop` saves cache entries that every branch can read. An entry saved by a pull request is visible to that pull request only, so a pull request cannot change the dependencies that other branches build from.
 - The Gradle setup uses the open-source "basic" cache provider of `setup-gradle`. Its default provider is proprietary, under separate terms.
 
 ## Dependabot
