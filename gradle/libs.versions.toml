@@ -9,6 +9,7 @@ errorprone = "2.54.0"
 errorprone-gradle-plugin = "5.2.0"
 google-java-format = "2.0.0"
 jacoco = "0.8.16"
+jqwik = "1.10.2"
 spotless = "8.12.0"
 
 [libraries]
@@ -18,8 +19,10 @@ archunit-junit5 = { module = "com.tngtech.archunit:archunit-junit5", version.ref
 errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
 jacoco-agent = { module = "org.jacoco:org.jacoco.agent", version.ref = "jacoco" }
 jacoco-ant = { module = "org.jacoco:org.jacoco.ant", version.ref = "jacoco" }
+jqwik = { module = "net.jqwik:jqwik", version.ref = "jqwik" }
 
 # Managed by the Spring Boot and Spring Cloud BOMs, so they carry no version.
+assertj-core = { module = "org.assertj:assertj-core" }
 spring-boot-starter-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
 spring-boot-starter-webmvc = { module = "org.springframework.boot:spring-boot-starter-webmvc" }
 spring-boot-starter-webmvc-test = { module = "org.springframework.boot:spring-boot-starter-webmvc-test" }

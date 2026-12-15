@@ -1,8 +1,10 @@
 // Conventions for the services built as a hexagon (ADR-0001): the Spring Boot
-// conventions, an ArchUnit suite that fails the build on a layer violation, and
-// the line coverage target of the domain (ADR-0014).
+// conventions, an ArchUnit suite that fails the build on a layer violation, the
+// libraries of the domain tests, test fixtures for the test data builders and
+// fakes, and the line coverage target of the domain (ADR-0014).
 plugins {
     id("qualitrace.spring-boot-service")
+    `java-test-fixtures`
     jacoco
 }
 
@@ -10,6 +12,13 @@ val libs = the<VersionCatalogsExtension>().named("libs")
 
 testing {
     suites {
+        named<JvmTestSuite>("test") {
+            dependencies {
+                implementation(libs.findLibrary("assertj-core").get())
+                // Property-based tests for the value objects and state machines (§6.3).
+                implementation(libs.findLibrary("jqwik").get())
+            }
+        }
         register<JvmTestSuite>("architectureTest") {
             useJUnitJupiter()
             dependencies {
