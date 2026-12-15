@@ -41,6 +41,7 @@ Chosen option: "The Java job saves the dependencies, and the image builds read t
 - Good, because the local build and `task up` do not change.
 - Bad, because the read-only dependency cache is an incubating feature of Gradle. If it changed, the image builds would download the dependencies again, as before this decision, without failing.
 - Bad, because the Java and stack jobs run at the same time. The first run after a change to the build files restores an older entry, and its image builds download the difference.
+- Bad, because CI does not get faster. The runners download quickly, and the image builds spend most of their time configuring Gradle and compiling the build logic. Restoring the dependencies and importing them as an image adds about ten seconds to the stack job.
 - Bad, because the entries take room in the cache storage of the repository, which holds 10 GB by default. GitHub removes an entry that no run used for 7 days.
 - Neutral, because the Gradle distribution is still downloaded from services.gradle.org on every run. That download never hit a limit.
 
@@ -48,6 +49,7 @@ Chosen option: "The Java job saves the dependencies, and the image builds read t
 
 - The tasks of the Java job ran with an empty Gradle user home, and the commands of the workflow copied its `modules-2` folder. In a separate BuildKit builder, the image builds of the three services then succeeded with that copy alone: each started with an empty cache mount and ran Gradle in offline mode, where a dependency that is missing fails the build.
 - The log of the stack job names the restored key, and the step that hands the dependencies over runs only when an entry was restored.
+- On pull request #9, the first run found no entry and saved one of 174 MiB. Its rerun restored that entry, and the image that the builds mounted had the digest that `docker import` had printed.
 
 ## Pros and Cons of the Options
 
