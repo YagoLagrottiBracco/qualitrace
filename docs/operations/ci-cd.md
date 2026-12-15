@@ -17,7 +17,7 @@ The jobs run in parallel, on GitHub's Ubuntu 26.04 runner.
 | Job | What it runs |
 | --- | --- |
 | Commit messages | `scripts/commit_msg_check.py` on every commit of the pull request: the Conventional Commits format, the types and scopes of ADR-0015, and the length of the summary. Pull requests only. |
-| Docs and repository tooling | `task docs:check`, then Ruff, mypy and the tests on the scripts in `scripts/` |
+| Docs and repository tooling | `task docs:check`, `task docs:lint` (markdownlint-cli2) and `task ci:lint` (actionlint, with ShellCheck), then Ruff, mypy and the tests on the scripts in `scripts/` |
 | Java | Formatting, compilation with Error Prone, the ArchUnit tests, then the unit and integration tests of the gateway, Traceability and Quality. The test reports are kept when a test fails. |
 | Python | Ruff, mypy, import-linter and the unit tests of Knowledge |
 | Web app and Storybook | Prettier, ESLint, the type check, the Atomic Design boundaries, the Vitest tests, the production build and the static Storybook, which is kept as an artifact for seven days |
@@ -47,14 +47,14 @@ The Java services have no lockfile: the version catalog pins their direct depend
 
 Dependabot reads its configuration from the repository's default branch, and opens its pull requests against that branch. The default branch is `develop` ([amendment A11](../spec/amendments.md#2026-12-15-phase-1-gate)), so Dependabot's updates, security updates included, reach `main` through a release, like any other change.
 
-Some versions are outside Dependabot's reach and are updated by hand, together with ADR-0002: the Task, uv and Trivy versions that `ci.yml` installs, the runner image, `apps/web/.nvmrc` and `services/knowledge/.python-version`.
+Some versions are outside Dependabot's reach and are updated by hand, together with ADR-0002: the Task, uv and Trivy versions that `ci.yml` installs, the pre-commit version in `Taskfile.yml`, the runner image, `apps/web/.nvmrc` and `services/knowledge/.python-version`.
 
 ## Run the checks locally
 
 | CI job | Local command |
 | --- | --- |
 | Commit messages | `task setup` installs the same check as a Git hook. For a range of commits: `uv run --no-project --python '>=3.12' scripts/commit_msg_check.py --range origin/develop..HEAD` |
-| Docs, Java, Python and web | `task verify` runs them all; `task docs:check`, `task java:test:unit` and the other tasks run one part |
+| Docs, Java, Python and web | `task verify` runs them all; `task docs:check`, `task docs:lint`, `task ci:lint`, `task java:test:unit` and the other tasks run one part |
 | Local stack | `task up` |
 
 The scanners run from their container images, at the versions CI uses. A named volume keeps their databases between runs. To scan an image that `task up` built:
@@ -75,7 +75,7 @@ docker run --rm -v /tmp/qualitrace-scan:/src:ro \
   ghcr.io/google/osv-scanner:v2.7.1 scan source --recursive /src
 ```
 
-[actionlint](https://github.com/rhysd/actionlint) checks the workflow file. Its version 1.7.12 does not know the `ubuntu-26.04` runner label yet, so pass it `-ignore 'label "ubuntu-26\.04" is unknown'`.
+The Markdown and workflow linters of the docs job run on every file with `task docs:lint` and `task ci:lint`, and on the files of each commit through the Git hooks ([ADR-0020](../architecture/adr/0020-markdown-and-workflow-linting.md)).
 
 ## Delivery
 

@@ -1,0 +1,8 @@
+# actionlint settings (ADR-0020). `task ci:lint` runs actionlint through
+# pre-commit, and so does every commit that changes a workflow.
+self-hosted-runner:
+  # Runner labels that actionlint does not know yet. ubuntu-26.04 is a
+  # GitHub-hosted runner that came out after actionlint 1.7.12; remove it from
+  # this list once a new release of actionlint knows it.
+  labels:
+    - ubuntu-26.04
