@@ -1,0 +1,27 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens (ADR-0009). Components use them through Tailwind utilities,
+ * such as bg-primary or text-ink, and never through raw colors. Every text
+ * color meets WCAG 2.2 AA contrast on the surface it is used on.
+ */
+@theme {
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+
+  --color-surface: #ffffff;
+  --color-surface-muted: #f1f5f9;
+  --color-ink: #0f172a;
+  --color-ink-muted: #475569;
+
+  --color-primary: #0f766e;
+  --color-primary-hover: #115e59;
+  --color-on-primary: #ffffff;
+
+  --color-focus: #2563eb;
+}
+
+@layer base {
+  body {
+    @apply bg-surface font-sans text-ink;
+  }
+}

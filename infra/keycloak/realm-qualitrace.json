@@ -1,0 +1,188 @@
+{
+  "realm": "qualitrace",
+  "displayName": "QualiTrace",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 300,
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "en",
+    "pt-BR"
+  ],
+  "defaultLocale": "en",
+  "roles": {
+    "realm": [
+      {
+        "name": "PRODUCTION_OPERATOR",
+        "description": "Records lots and production steps, and quarantines lots."
+      },
+      {
+        "name": "QUALITY_INSPECTOR",
+        "description": "Runs inspections and records nonconformities."
+      },
+      {
+        "name": "QUALITY_MANAGER",
+        "description": "Manages inspection templates, nonconformities and corrective actions, and releases and recalls lots."
+      },
+      {
+        "name": "AUDITOR",
+        "description": "Reads every record and changes none."
+      },
+      {
+        "name": "ADMIN",
+        "description": "Administers the platform."
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "qualitrace-web",
+      "name": "QualiTrace web app",
+      "description": "The Angular app: a public client that signs users in with the authorization code flow and PKCE.",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": true,
+      "rootUrl": "http://localhost:4200",
+      "baseUrl": "/",
+      "redirectUris": [
+        "http://localhost:4200/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4200"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:4200/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience qualitrace-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "qualitrace-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "qualitrace-api",
+      "name": "QualiTrace API",
+      "description": "The resource server: the gateway and the services accept access tokens issued for this audience. No flow signs in through it.",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false
+    }
+  ],
+  "users": [
+    {
+      "username": "operator",
+      "enabled": true,
+      "email": "operator@qualitrace.example",
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "Operator",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_USERS_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "PRODUCTION_OPERATOR"
+      ]
+    },
+    {
+      "username": "inspector",
+      "enabled": true,
+      "email": "inspector@qualitrace.example",
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "Inspector",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_USERS_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "QUALITY_INSPECTOR"
+      ]
+    },
+    {
+      "username": "manager",
+      "enabled": true,
+      "email": "manager@qualitrace.example",
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "Manager",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_USERS_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "QUALITY_MANAGER"
+      ]
+    },
+    {
+      "username": "auditor",
+      "enabled": true,
+      "email": "auditor@qualitrace.example",
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "Auditor",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_USERS_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "AUDITOR"
+      ]
+    },
+    {
+      "username": "admin",
+      "enabled": true,
+      "email": "admin@qualitrace.example",
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "Admin",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_USERS_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN"
+      ]
+    }
+  ]
+}

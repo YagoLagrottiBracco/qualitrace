@@ -1,13 +1,27 @@
 # QualiTrace tasks: https://taskfile.dev
 #
-# Phase 0 ships the documentation checks. Phase 1 adds the remaining tasks of
-# master prompt §7 (up, down, reset, test:integration, lint, typecheck, arch, ...).
+# The single entry point for people and for CI (ADR-0003): `task --list` shows
+# every task, and each one delegates to the native tool of its ecosystem. The
+# tasks without a prefix cover every stack; the prefixed ones cover one stack.
 version: '3'
 
 vars:
   # Repository tooling needs only the standard library; uv provides a Python
   # 3.12+ interpreter even on a machine without one.
   PYTHON: uv run --no-project --python '>=3.12'
+  # Ruff and mypy for the repository scripts, at the versions that the
+  # Knowledge service locks, so the repository has one version of each.
+  PYTHON_TOOLS: uv run --project services/knowledge --locked
+  # The local stack (ADR-0019): its Compose file, with the repository's .env.
+  COMPOSE: docker compose --env-file .env --file infra/compose/docker-compose.yml
+
+includes:
+  knowledge:
+    taskfile: services/knowledge/Taskfile.yml
+    dir: services/knowledge
+  web:
+    taskfile: apps/web/Taskfile.yml
+    dir: apps/web
 
 tasks:
   default:
@@ -16,18 +30,235 @@ tasks:
     cmds:
       - task --list
 
+  setup:
+    desc: Install the Git hooks that check files and commit messages
+    cmds:
+      - uv tool install --quiet pre-commit==4.7.0
+      - pre-commit install
+
+  # Local stack (Docker Compose)
+
+  env:init:
+    desc: Create .env from .env.example with new secrets, or add the keys it lacks
+    cmds:
+      - "{{.PYTHON}} scripts/env_init.py"
+
+  up:
+    desc: "Start the local stack and wait until it is healthy (default PROFILES: core)"
+    summary: |
+      Builds the service images, starts the containers of the chosen profiles
+      and waits for their health checks. The profiles are core,
+      observability and ai, for example:
+
+        task up PROFILES=core,observability
+    deps: [env:init]
+    env:
+      COMPOSE_PROFILES: '{{.PROFILES | default "core"}}'
+    cmds:
+      - "{{.COMPOSE}} up --detach --build --wait --wait-timeout 600"
+
+  down:
+    desc: Stop the local stack and keep its data
+    deps: [env:init]
+    cmds:
+      - "{{.COMPOSE}} --profile '*' down --remove-orphans"
+
+  reset:
+    desc: Stop the local stack and delete its data (databases, queues and models)
+    prompt: This deletes the data of the local stack. Continue?
+    deps: [env:init]
+    cmds:
+      - "{{.COMPOSE}} --profile '*' down --volumes --remove-orphans"
+
+  ps:
+    desc: Show the containers of the local stack and their health
+    deps: [env:init]
+    cmds:
+      - "{{.COMPOSE}} --profile '*' ps"
+
+  logs:
+    desc: Follow the logs of the local stack (SERVICE=<name> for one service)
+    deps: [env:init]
+    cmds:
+      - "{{.COMPOSE}} --profile '*' logs --follow {{.SERVICE}}"
+
+  # Every stack
+
+  lint:
+    desc: Check formatting and lint rules
+    cmds:
+      - task: tooling:lint
+      - task: java:lint
+      - task: knowledge:lint
+      - task: web:lint
+
+  format:
+    desc: Format the code
+    cmds:
+      - task: tooling:format
+      - task: java:format
+      - task: knowledge:format
+      - task: web:format
+
+  typecheck:
+    desc: Compile and type-check the code
+    cmds:
+      - task: tooling:typecheck
+      - task: java:typecheck
+      - task: knowledge:typecheck
+      - task: web:typecheck
+
+  arch:
+    desc: Run the architecture tests
+    cmds:
+      - task: java:arch
+      - task: knowledge:arch
+      - task: web:arch
+
+  test:unit:
+    desc: Run the unit tests, the repository tooling's included
+    cmds:
+      - task: tooling:test
+      - task: java:test:unit
+      - task: knowledge:test:unit
+      - task: web:test:unit
+
+  test:integration:
+    desc: Run the integration tests
+    cmds:
+      - task: java:test:integration
+
+  test:
+    desc: Run the architecture, unit and integration tests
+    cmds:
+      - task: arch
+      - task: test:unit
+      - task: test:integration
+
+  check:
+    desc: Run every step of verify except the unit and integration tests (enough for a red commit, ADR-0015)
+    cmds:
+      - task: lint
+      - task: typecheck
+      - task: arch
+      - task: docs:check
+
+  verify:
+    desc: Run every check required before a commit
+    cmds:
+      - task: check
+      - task: test:unit
+      - task: test:integration
+
   docs:check:
     desc: Check the docs (relative links and anchors, ADR status and index, glossary)
     cmds:
       - "{{.PYTHON}} scripts/docs_check.py"
 
-  test:unit:
-    desc: Run the unit tests (in phase 0, the repository tooling tests)
+  # Tasks of later phases (master prompt §7). Each one fails and names the
+  # phase that brings it, until that phase replaces it.
+
+  test:e2e:
+    desc: Run the end-to-end tests with Playwright (phase 7)
+    cmds:
+      - task: not-yet
+        vars: {TASK_NAME: 'test:e2e', PHASE: '7'}
+
+  contracts:export:
+    desc: Export the OpenAPI contracts to docs/contracts/openapi (phase 2)
+    cmds:
+      - task: not-yet
+        vars: {TASK_NAME: 'contracts:export', PHASE: '2'}
+
+  contracts:check:
+    desc: Fail when an exported contract is out of date (phase 2)
+    cmds:
+      - task: not-yet
+        vars: {TASK_NAME: 'contracts:check', PHASE: '2'}
+
+  demo:seed:
+    desc: Create the demo scenario through the APIs (phase 2)
+    cmds:
+      - task: not-yet
+        vars: {TASK_NAME: 'demo:seed', PHASE: '2'}
+
+  ai:eval:
+    desc: Evaluate the assistant against evals/golden.jsonl (phase 4)
+    cmds:
+      - task: not-yet
+        vars: {TASK_NAME: 'ai:eval', PHASE: '4'}
+
+  not-yet:
+    internal: true
+    silent: true
+    cmds:
+      - echo "task {{.TASK_NAME}} is not available yet; phase {{.PHASE}} brings it." >&2
+      - exit 1
+
+  # Web app (Angular)
+
+  storybook:
+    desc: Serve Storybook on http://localhost:6006
+    cmds:
+      - task: web:storybook
+
+  storybook:build:
+    desc: Build the static Storybook into apps/web/storybook-static/
+    cmds:
+      - task: web:storybook:build
+
+  # Repository tooling (scripts/)
+
+  tooling:test:
+    desc: Run the tests of the repository tooling
     cmds:
       - "{{.PYTHON}} python -m unittest discover --start-directory scripts --pattern 'test_*.py'"
 
-  verify:
-    desc: Run every check required before a commit
+  tooling:lint:
+    desc: Check the formatting and lint rules of the repository scripts (Ruff)
     cmds:
-      - task: test:unit
-      - task: docs:check
+      - "{{.PYTHON_TOOLS}} ruff format --check scripts"
+      - "{{.PYTHON_TOOLS}} ruff check scripts"
+
+  tooling:format:
+    desc: Format the repository scripts and apply Ruff's safe fixes
+    cmds:
+      - "{{.PYTHON_TOOLS}} ruff format scripts"
+      - "{{.PYTHON_TOOLS}} ruff check --fix scripts"
+
+  tooling:typecheck:
+    desc: Type-check the repository scripts (mypy, strict, for Python 3.12)
+    cmds:
+      - "{{.PYTHON_TOOLS}} mypy --strict --python-version 3.12 scripts"
+
+  # JVM services (Gradle)
+
+  java:lint:
+    desc: Check the Java formatting (Spotless)
+    cmds:
+      - ./gradlew spotlessCheck
+
+  java:format:
+    desc: Format the Java code (Spotless)
+    cmds:
+      - ./gradlew spotlessApply
+
+  java:typecheck:
+    desc: Compile every Java source set, with Error Prone
+    cmds:
+      - ./gradlew compileAll
+
+  java:arch:
+    desc: Run the ArchUnit tests
+    cmds:
+      - ./gradlew architectureTest
+
+  java:test:unit:
+    desc: Run the Java unit tests
+    cmds:
+      - ./gradlew test
+
+  java:test:integration:
+    desc: Run the Java integration tests
+    cmds:
+      - ./gradlew integrationTest

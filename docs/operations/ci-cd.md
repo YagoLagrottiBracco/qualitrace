@@ -1,0 +1,82 @@
+# CI/CD
+
+QualiTrace's continuous integration runs on GitHub Actions, in [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml). Its jobs call the same Taskfile tasks as a developer's machine ([ADR-0003](../architecture/adr/0003-monorepo-layout-and-taskfile.md)), so a green `task verify` locally and a green CI agree. Delivery, meaning image publishing and deployment, arrives in phase 8.
+
+## When it runs
+
+- On every pull request, whatever its target branch.
+- On every push to `main` and `develop`, which receive changes only through pull requests ([ADR-0015](../architecture/adr/0015-commit-branch-and-release-conventions.md)).
+- By hand, from the Actions tab (`workflow_dispatch`).
+
+A new push to a pull request cancels the run still in progress for it. Runs on `main` and `develop` are never cancelled.
+
+## Jobs
+
+The jobs run in parallel, on GitHub's Ubuntu 26.04 runner.
+
+| Job | What it runs |
+| --- | --- |
+| Commit messages | `scripts/commit_msg_check.py` on every commit of the pull request: the Conventional Commits format, the types and scopes of ADR-0015, and the length of the summary. Pull requests only. |
+| Docs and repository tooling | `task docs:check`, then Ruff, mypy and the tests on the scripts in `scripts/` |
+| Java | Formatting, compilation with Error Prone, the ArchUnit tests, then the unit and integration tests of the gateway, Traceability and Quality. The test reports are kept when a test fails. |
+| Python | Ruff, mypy, import-linter and the unit tests of Knowledge |
+| Web app and Storybook | Prettier, ESLint, the type check, the Atomic Design boundaries, the Vitest tests, the production build and the static Storybook, which is kept as an artifact for seven days |
+| Images, local stack and image scan | `task up`: it builds the four service images, starts the `core` profile and waits for every health check (the gate of phase 1). Then Trivy scans the service images. The container logs are kept when the job fails. |
+| Dependency, secret and configuration scan | Trivy scans the lockfiles for vulnerabilities, the Dockerfiles for misconfigurations and the whole repository for secrets. OSV-Scanner checks the lockfiles against the OSV database. |
+| CI OK | Fails unless every other job succeeded or was skipped. Branch protection requires this one check, so adding a job never needs a settings change. |
+
+The scans fail the build on high and critical findings. The vulnerability scans count only the vulnerabilities that already have a fixed version: the others cannot be acted on, and Dependabot raises them when a fix appears. The [runbook](runbook.md#trivy-fails-the-image-scan-in-ci) explains what to do when a scan fails.
+
+The Java services have no lockfile: the version catalog pins their direct dependencies, and the Spring Boot BOM the rest. The repository scans therefore do not see the Java libraries. The image scan does, because Trivy reads the JARs inside the images.
+
+## Security of the workflow
+
+- The workflow's token can only read the repository (`permissions: contents: read`), and the checkout does not keep the token in the Git configuration.
+- Every action is pinned to a commit SHA, with its version in a comment, so a moved tag cannot change what runs. [ADR-0002](../architecture/adr/0002-verified-versions-and-update-policy.md#continuous-integration) records the versions.
+- The workflow uses no secrets, so pull requests from forks and from Dependabot run the same checks.
+- The Gradle setup uses the open-source "basic" cache provider of `setup-gradle`. Its default provider is proprietary, under separate terms.
+
+## Dependabot
+
+[`.github/dependabot.yml`](../../.github/dependabot.yml) checks every ecosystem once a week: GitHub Actions, Gradle (the version catalog, the `build-logic` build and the wrapper), npm, uv, the Dockerfiles, the Compose file and the pre-commit hooks.
+
+- Each ecosystem gets one pull request for its minor and patch updates, and another for its major updates, which [ADR-0002](../architecture/adr/0002-verified-versions-and-update-policy.md) reviews one by one.
+- Security updates come right away, grouped per ecosystem as well.
+- Version updates wait three days after a release (the cooldown), which keeps a hijacked release out of the first wave. Security updates do not wait.
+- Every pull request title, and so every commit, reads like `build(deps): bump the npm group in /apps/web with 3 updates`, or `ci(deps): …` for the actions, which passes the commit message check.
+
+Dependabot reads its configuration from the repository's default branch, and opens its pull requests against that branch. The default branch is `develop` ([amendment A11](../spec/amendments.md#2026-12-15-phase-1-gate)), so Dependabot's updates, security updates included, reach `main` through a release, like any other change.
+
+Some versions are outside Dependabot's reach and are updated by hand, together with ADR-0002: the Task, uv and Trivy versions that `ci.yml` installs, the runner image, `apps/web/.nvmrc` and `services/knowledge/.python-version`.
+
+## Run the checks locally
+
+| CI job | Local command |
+| --- | --- |
+| Commit messages | `task setup` installs the same check as a Git hook. For a range of commits: `uv run --no-project --python '>=3.12' scripts/commit_msg_check.py --range origin/develop..HEAD` |
+| Docs, Java, Python and web | `task verify` runs them all; `task docs:check`, `task java:test:unit` and the other tasks run one part |
+| Local stack | `task up` |
+
+The scanners run from their container images, at the versions CI uses. A named volume keeps their databases between runs. To scan an image that `task up` built:
+
+```bash
+docker run --rm -v qualitrace-trivy-cache:/root/.cache -v /var/run/docker.sock:/var/run/docker.sock \
+  aquasec/trivy:0.77.0 image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed \
+  qualitrace-traceability:latest
+```
+
+CI scans a clean checkout. Export the current commit before scanning the repository, so that `node_modules`, the virtual environment, the build outputs and `.env` stay out of the scan:
+
+```bash
+mkdir -p /tmp/qualitrace-scan && git archive HEAD | tar -x -C /tmp/qualitrace-scan
+docker run --rm -v qualitrace-trivy-cache:/root/.cache -v /tmp/qualitrace-scan:/src:ro \
+  aquasec/trivy:0.77.0 fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed /src
+docker run --rm -v /tmp/qualitrace-scan:/src:ro \
+  ghcr.io/google/osv-scanner:v2.7.1 scan source --recursive /src
+```
+
+[actionlint](https://github.com/rhysd/actionlint) checks the workflow file. Its version 1.7.12 does not know the `ubuntu-26.04` runner label yet, so pass it `-ignore 'label "ubuntu-26\.04" is unknown'`.
+
+## Delivery
+
+There is no delivery pipeline yet. Releases follow gitflow by hand, as the [contribution guide](../../CONTRIBUTING.md#releases) describes: a release branch, a tag on `main`, and the merge back into `develop`. Phase 8 adds image publishing, with an image scan before each push.

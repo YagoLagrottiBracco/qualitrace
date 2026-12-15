@@ -1,0 +1,146 @@
+# Dependency updates (ADR-0002). Dependabot reads this file from the default
+# branch and opens its pull requests against that branch.
+#
+# Every update belongs to a group, so each pull request title has the form
+# "build(deps): bump the npm group in /apps/web with 3 updates", which fits the
+# commit conventions of ADR-0015. Major updates get their own group, because
+# ADR-0002 reviews them one by one. Version updates wait three days after a
+# release (cooldown), which keeps a hijacked release out of the first wave;
+# security updates do not wait.
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: ci(deps)
+    groups:
+      actions:
+        applies-to: version-updates
+        patterns: ['*']
+        update-types: [minor, patch]
+      actions-major:
+        applies-to: version-updates
+        patterns: ['*']
+        update-types: [major]
+      actions-security:
+        applies-to: security-updates
+        patterns: ['*']
+
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: build(deps)
+    groups:
+      gradle:
+        applies-to: version-updates
+        patterns: ['*']
+        update-types: [minor, patch]
+      gradle-major:
+        applies-to: version-updates
+        patterns: ['*']
+        update-types: [major]
+      gradle-security:
+        applies-to: security-updates
+        patterns: ['*']
+
+  - package-ecosystem: npm
+    directory: /apps/web
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: build(deps)
+    groups:
+      npm:
+        applies-to: version-updates
+        patterns: ['*']
+        update-types: [minor, patch]
+      npm-major:
+        applies-to: version-updates
+        patterns: ['*']
+        update-types: [major]
+      npm-security:
+        applies-to: security-updates
+        patterns: ['*']
+
+  - package-ecosystem: uv
+    directory: /services/knowledge
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: build(deps)
+    groups:
+      uv:
+        applies-to: version-updates
+        patterns: ['*']
+        update-types: [minor, patch]
+      uv-major:
+        applies-to: version-updates
+        patterns: ['*']
+        update-types: [major]
+      uv-security:
+        applies-to: security-updates
+        patterns: ['*']
+
+  # Base images of the service Dockerfiles. Security updates do not cover
+  # images; Trivy scans them in CI instead.
+  - package-ecosystem: docker
+    directories: [/services, /services/knowledge]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: build(deps)
+    groups:
+      docker:
+        patterns: ['*']
+        update-types: [minor, patch]
+      docker-major:
+        patterns: ['*']
+        update-types: [major]
+
+  # Images of the local stack (ADR-0019).
+  - package-ecosystem: docker-compose
+    directory: /infra/compose
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: build(deps)
+    groups:
+      compose:
+        patterns: ['*']
+        update-types: [minor, patch]
+      compose-major:
+        patterns: ['*']
+        update-types: [major]
+
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: build(deps)
+    groups:
+      pre-commit:
+        patterns: ['*']
+        update-types: [minor, patch]
+      pre-commit-major:
+        patterns: ['*']
+        update-types: [major]

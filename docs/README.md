@@ -18,17 +18,32 @@ QualiTrace's documentation lives with the code (docs as code) and is written in 
 - [Context map](architecture/context-map.md): the bounded contexts and their relationships.
 - [Architecture decision records](architecture/adr/README.md).
 
+## Testing
+
+- [Testing strategy](testing/strategy.md): the test levels, the targets, the commands and the current numbers.
+
+## Operations
+
+- [Local setup](operations/local-setup.md): from a clean machine to a running stack and a development environment.
+- [Runbook](operations/runbook.md): daily operations, resets, and the problems met so far with their fixes.
+- [CI/CD](operations/ci-cd.md): the CI jobs, the security scans and Dependabot.
+
+## Services
+
+- [Gateway](../services/gateway/README.md), [Traceability](../services/traceability/README.md), [Quality](../services/quality/README.md) and [Knowledge](../services/knowledge/README.md): responsibilities, endpoints, events, configuration and tests of each service.
+- [Web app](../apps/web/README.md): the Angular app and its design system.
+
 ## Progress
 
 One report per phase: what was delivered, the decisions, how to verify, metrics, known debts and the open questions for the project owner.
 
 - [Phase 0](progress/fase-0.md): discovery and domain.
+- [Phase 1](progress/fase-1.md): skeleton and local infrastructure.
 
 ## Coming in later phases
 
 - `architecture/c4/`: C4 diagrams for context, containers and components.
 - `contracts/`: OpenAPI documents and event schemas.
-- `testing/strategy.md`: the testing strategy and its targets.
-- `operations/`: local setup, runbook, security matrix and CI/CD.
+- `operations/security.md`: the matrix of roles and permissions per endpoint.
 - `learning/`: one note per pattern used in the project.
 - `domain/behaviors/`: the Given/When/Then behaviors of each aggregate.

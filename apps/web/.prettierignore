@@ -1,0 +1,6 @@
+# Build output, caches and generated files
+.angular/
+coverage/
+dist/
+storybook-static/
+package-lock.json
