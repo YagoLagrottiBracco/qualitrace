@@ -45,7 +45,7 @@ The Java services have no lockfile: the version catalog pins their direct depend
 - Version updates wait three days after a release (the cooldown), which keeps a hijacked release out of the first wave. Security updates do not wait.
 - Every pull request title, and so every commit, reads like `build(deps): bump the npm group in /apps/web with 3 updates`, or `ci(deps): …` for the actions, which passes the commit message check.
 
-Dependabot reads its configuration from the repository's default branch, and opens its pull requests against that branch.
+Dependabot reads its configuration from the repository's default branch, and opens its pull requests against that branch. The default branch is `develop` ([amendment A11](../spec/amendments.md#2026-12-15-phase-1-gate)), so Dependabot's updates, security updates included, reach `main` through a release, like any other change.
 
 Some versions are outside Dependabot's reach and are updated by hand, together with ADR-0002: the Task, uv and Trivy versions that `ci.yml` installs, the runner image, `apps/web/.nvmrc` and `services/knowledge/.python-version`.
 
