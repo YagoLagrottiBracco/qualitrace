@@ -1,0 +1,30 @@
+# Tasks of the Knowledge service. The root Taskfile includes them as knowledge:*.
+version: '3'
+
+tasks:
+  lint:
+    desc: Check the Python formatting and lint rules (Ruff)
+    cmds:
+      - uv run --locked ruff format --check
+      - uv run --locked ruff check
+
+  format:
+    desc: Format the Python code and apply Ruff's safe fixes
+    cmds:
+      - uv run --locked ruff format
+      - uv run --locked ruff check --fix
+
+  typecheck:
+    desc: Type-check the Python code (mypy, strict)
+    cmds:
+      - uv run --locked mypy
+
+  arch:
+    desc: Check the layer contracts (import-linter)
+    cmds:
+      - uv run --locked lint-imports
+
+  test:unit:
+    desc: Run the Python unit tests
+    cmds:
+      - uv run --locked pytest tests/unit

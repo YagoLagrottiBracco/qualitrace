@@ -1,0 +1,16 @@
+# Grafana's data sources, provisioned as code (ADR-0019). The dashboards
+# arrive in phase 5.
+#
+# Traces are read in the Jaeger UI, not here: Grafana's Jaeger data source
+# (plugin 13.0.9) asks Jaeger for /api/services, which Jaeger 2.23 no longer
+# serves. Phase 5 revisits the trace back end.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    uid: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false

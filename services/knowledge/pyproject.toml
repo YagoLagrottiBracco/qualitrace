@@ -1,0 +1,108 @@
+[project]
+name = "qualitrace-knowledge"
+# The repository is released as a whole (ADR-0015), so this version stays put.
+version = "0.0.0"
+description = "QualiTrace Knowledge service: SOP ingestion, answers with citations and nonconformity classification."
+requires-python = ">=3.15"
+license = "MIT"
+# Exact versions, as ADR-0002 records them; uv.lock pins the rest.
+dependencies = [
+    "fastapi==0.168.1",
+    "pydantic==2.14.4",
+    "uvicorn==0.57.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2==2.18.1",
+    "import-linter==2.17",
+    "mypy==2.4.1",
+    "pytest==9.2.0",
+    "ruff==0.17.7",
+]
+
+[build-system]
+requires = ["uv_build==0.13.15"]
+build-backend = "uv_build"
+
+[tool.uv]
+required-version = ">=0.13.15"
+# uv cannot hardlink between filesystems, such as its cache and an NTFS
+# working tree or a Docker cache mount.
+link-mode = "copy"
+
+[tool.ruff]
+line-length = 100
+target-version = "py315"
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # Pyflakes
+    "I",        # isort
+    "N",        # pep8-naming
+    "UP",       # pyupgrade
+    "B",        # flake8-bugbear
+    "A",        # flake8-builtins
+    "C4",       # flake8-comprehensions
+    "DTZ",      # flake8-datetimez: no naive datetimes
+    "T20",      # flake8-print
+    "PT",       # flake8-pytest-style
+    "RET",      # flake8-return
+    "SIM",      # flake8-simplify
+    "ARG",      # flake8-unused-arguments
+    "ERA",      # eradicate: no commented-out code (master prompt §8.1)
+    "S",        # flake8-bandit
+    "ASYNC",    # flake8-async
+    "FAST",     # FastAPI
+    "PL",       # Pylint
+    "RUF",      # Ruff
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests assert with plain values.
+"tests/**" = ["S101", "PLR2004"]
+
+[tool.mypy]
+strict = true
+python_version = "3.15"
+files = ["src", "tests"]
+plugins = ["pydantic.mypy"]
+
+[tool.pytest]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--strict-config", "--import-mode=importlib", "-ra"]
+xfail_strict = true
+
+# The dependency rules of ADR-0001, checked by `lint-imports` (task arch).
+[tool.importlinter]
+root_package = "qualitrace_knowledge"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Dependencies point inward: adapters, then application, then domain"
+type = "layers"
+layers = [
+    "qualitrace_knowledge.adapters",
+    "qualitrace_knowledge.application",
+    "qualitrace_knowledge.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "The domain and the application import no framework (master prompt §8.3)"
+type = "forbidden"
+source_modules = [
+    "qualitrace_knowledge.domain",
+    "qualitrace_knowledge.application",
+]
+# Frameworks and I/O libraries, whether the project uses them yet or not.
+forbidden_modules = [
+    "fastapi",
+    "httpx",
+    "httpx2",
+    "pydantic",
+    "pydantic_settings",
+    "sqlalchemy",
+    "starlette",
+    "uvicorn",
+]

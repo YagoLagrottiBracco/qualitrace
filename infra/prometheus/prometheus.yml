@@ -1,0 +1,27 @@
+# Prometheus of the observability profile (ADR-0019). The services join the
+# scrape targets in phase 5, with their metrics.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: [localhost:9090]
+
+  # The metrics that the services send to the collector over OTLP.
+  - job_name: otlp
+    static_configs:
+      - targets: [otel-collector:8889]
+
+  - job_name: otel-collector
+    static_configs:
+      - targets: [otel-collector:8888]
+
+  - job_name: rabbitmq
+    static_configs:
+      - targets: [rabbitmq:15692]
+
+  - job_name: keycloak
+    static_configs:
+      - targets: [keycloak:9000]

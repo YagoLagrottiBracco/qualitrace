@@ -6,6 +6,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+Phase 1: skeleton and local infrastructure.
+
+### Added
+
+- The monorepo of the master prompt (§7): a Gradle build with the Kotlin DSL and convention plugins for the JVM services, the Knowledge project with uv, and the Angular workspace. Task remains the single entry point.
+- Service skeletons with liveness and readiness probes: the gateway (Spring Cloud Gateway Server Web MVC), Traceability and Quality (Spring Boot, with virtual threads), and Knowledge (FastAPI).
+- Architecture tests that fail the build on a layer violation: ArchUnit in Traceability and Quality, import-linter in Knowledge, and eslint-plugin-boundaries for the Atomic Design levels of the web app.
+- Code quality checks: Spotless with google-java-format and Error Prone for Java; Ruff and mypy in strict mode for Python, in Knowledge and in the repository scripts; Prettier, ESLint, angular-eslint and typescript-eslint for the web app.
+- The web app with Tailwind CSS tokens in `@theme`, Storybook with its accessibility addon, and a first component, the button atom.
+- The local stack in Docker Compose, with the profiles `core` (PostgreSQL with pgvector, RabbitMQ, Keycloak and the four services), `observability` (OpenTelemetry Collector, Jaeger, Prometheus and Grafana) and `ai` (Ollama). `task up`, `down`, `reset`, `ps` and `logs` drive it, and `task env:init` generates its secrets into `.env`.
+- Container images for the JVM services and Knowledge: multi-stage builds that run as an unprivileged user and apply the operating system's security updates.
+- One database and one user per service, created by an init script, and the Keycloak realm `qualitrace`, with the five roles, a public web client that requires PKCE, and five demo users.
+- Git hooks, through pre-commit, and a commit message check that enforces the conventions of ADR-0015, in the hooks and in CI.
+- A CI workflow on GitHub Actions: commit messages, docs, the Java, Python and web checks, the build of the images, the start of the `core` profile, and scans with Trivy and OSV-Scanner. A single `CI OK` check sums up the jobs.
+- Dependabot for GitHub Actions, Gradle, npm, uv, the Dockerfiles, the Compose file and the pre-commit hooks, with grouped updates and a three-day cooldown.
+- Architecture decision records 0004 (database per service), 0007 (Keycloak with OIDC and PKCE), 0008 (API gateway), 0009 (frontend stack), 0014 (testing strategy and test doubles), 0018 (Java formatting and static analysis) and 0019 (local environment), and the verified versions of every new component in ADR-0002.
+- The local setup guide, the runbook, the CI/CD guide, the testing strategy, and a README for each service and for the web app.
+- The tasks of later phases (`test:e2e`, `contracts:export`, `contracts:check`, `demo:seed` and `ai:eval`), which name the phase that brings each one.
+- The phase 1 report, and the owner's answers at its gate in amendments A11 to A13 to the master prompt: `develop` becomes the default branch, and the coverage tools, markdownlint-cli2 and actionlint are approved.
+
+### Changed
+
+- `task verify` covers every stack: formatting and lint, type checks, architecture tests, the docs check, and the unit and integration tests. `task check` runs every step except the tests, for red commits.
+- The README opens with a four-command quick start, and the contribution guide names every tool a contributor needs.
+
 ## [0.1.0] - 2026-12-14
 
 Phase 0: discovery and domain.

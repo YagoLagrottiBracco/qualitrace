@@ -1,0 +1,35 @@
+# Ruff settings of the repository scripts. They need only the standard
+# library and run on Python 3.12 or newer, so their tests use unittest. The
+# rules are the Knowledge service's, without the pytest and FastAPI ones.
+line-length = 100
+target-version = "py312"
+
+[lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # Pyflakes
+    "I",        # isort
+    "N",        # pep8-naming
+    "UP",       # pyupgrade
+    "B",        # flake8-bugbear
+    "A",        # flake8-builtins
+    "C4",       # flake8-comprehensions
+    "DTZ",      # flake8-datetimez: no naive datetimes
+    "T20",      # flake8-print
+    "RET",      # flake8-return
+    "SIM",      # flake8-simplify
+    "ARG",      # flake8-unused-arguments
+    "ERA",      # eradicate: no commented-out code (master prompt §8.1)
+    "S",        # flake8-bandit
+    "PL",       # Pylint
+    "RUF",      # Ruff
+]
+
+[lint.per-file-ignores]
+# Command-line tools: printing is how they report.
+"**/docs_check.py" = ["T201"]
+"**/env_init.py" = ["T201"]
+# It also reads the commit range from the repository's own Git.
+"**/commit_msg_check.py" = ["T201", "S603", "S607"]
+# Its tests build throwaway repositories with Git.
+"**/test_commit_msg_check.py" = ["S603", "S607"]
