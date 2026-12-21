@@ -71,7 +71,7 @@ services:
           memory: 384m
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.2
+    image: quay.io/keycloak/keycloak:26.8.4
     profiles: [core]
     command: [start-dev, --import-realm]
     environment:
@@ -263,7 +263,7 @@ services:
   # AI profile: a local language model for the Knowledge service (phase 4)
 
   ollama:
-    image: ollama/ollama:0.40.22
+    image: ollama/ollama:0.40.24
     profiles: [ai]
     volumes:
       - ollama-models:/root/.ollama
