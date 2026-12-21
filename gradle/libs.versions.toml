@@ -2,8 +2,8 @@
 # official source and recorded in ADR-0002 before it changes here.
 [versions]
 java = "25"
-spring-boot = "4.2.0"
-spring-cloud = "2026.0.0"
+spring-boot = "4.2.1"
+spring-cloud = "2026.0.1"
 archunit = "1.5.1"
 errorprone = "2.54.0"
 errorprone-gradle-plugin = "5.2.0"
