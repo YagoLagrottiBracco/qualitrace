@@ -52,10 +52,15 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: ${{ env.UV_VERSION }}
+      # markdownlint-cli2 runs on Node.js, at the version of the web app (ADR-0020).
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: apps/web/.nvmrc
       - uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
         with:
           version: ${{ env.TASK_VERSION }}
       - run: task docs:check
+      - run: task docs:lint ci:lint
       - run: task tooling:lint tooling:typecheck tooling:test
 
   java:
@@ -78,7 +83,30 @@ jobs:
       - uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
         with:
           version: ${{ env.TASK_VERSION }}
+      # The JVM image builds of the stack job start from the Gradle dependencies
+      # that this job downloads, saved once for each version of the build files
+      # (docs/operations/ci-cd.md). The key is computed before the build, which
+      # generates more *.gradle.kts files.
+      - name: Look up the saved Gradle dependencies of these build files
+        id: gradle-dependencies
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/gradle-dependencies
+          key: &gradle-dependencies-key gradle-dependencies-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/*.gradle.kts') }}
+          lookup-only: true
       - run: task java:lint java:typecheck java:arch java:test:unit java:test:integration
+      - name: Copy the Gradle dependencies, without Gradle's lock files
+        if: steps.gradle-dependencies.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/gradle-dependencies"
+          cp -R "${GRADLE_USER_HOME:-$HOME/.gradle}/caches/modules-2" "$RUNNER_TEMP/gradle-dependencies/"
+          find "$RUNNER_TEMP/gradle-dependencies" \( -name '*.lock' -o -name gc.properties \) -delete
+      - name: Save the Gradle dependencies for the image builds
+        if: steps.gradle-dependencies.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/gradle-dependencies
+          key: ${{ steps.gradle-dependencies.outputs.cache-primary-key }}
       - name: Upload the test reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -143,6 +171,22 @@ jobs:
       - uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
         with:
           version: ${{ env.TASK_VERSION }}
+      # The Gradle dependencies that the Java job saved, so the JVM image builds
+      # do not download them again (docs/operations/ci-cd.md). When the build
+      # files change, the newest saved dependencies still cover most of them.
+      - name: Restore the Gradle dependencies that the Java job saved
+        id: gradle-dependencies
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/gradle-dependencies
+          key: *gradle-dependencies-key
+          restore-keys: gradle-dependencies-${{ runner.os }}-${{ runner.arch }}-
+      - name: Hand the Gradle dependencies to the JVM image builds
+        if: steps.gradle-dependencies.outputs.cache-matched-key != ''
+        run: |
+          tar --directory "$RUNNER_TEMP/gradle-dependencies" --create . \
+            | docker import - qualitrace-gradle-dependencies:ci
+          echo "GRADLE_DEPENDENCIES=qualitrace-gradle-dependencies:ci" >> "$GITHUB_ENV"
       - name: Build the images and start the core profile (phase 1 gate)
         run: task up
       - run: task ps

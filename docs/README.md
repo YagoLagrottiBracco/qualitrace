@@ -1,6 +1,6 @@
 # Documentation
 
-QualiTrace's documentation lives with the code (docs as code) and is written in English. `task docs:check` validates its links, the ADR statuses and the glossary.
+QualiTrace's documentation lives with the code (docs as code) and is written in English. `task docs:check` validates its links, the ADR statuses and the glossary, and `task docs:lint` its Markdown style.
 
 ## Specification
 

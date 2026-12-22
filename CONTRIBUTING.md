@@ -6,7 +6,7 @@ QualiTrace is a study and portfolio project with a strict workflow. The rules be
 
 You need [Git](https://git-scm.com), [Docker](https://docs.docker.com/engine/install/), [Task](https://taskfile.dev) and [uv](https://docs.astral.sh/uv/) to run the stack, plus JDK 25 and Node.js 26.15.0 to develop. The [local setup guide](docs/operations/local-setup.md) gives the exact versions and how to install them.
 
-After cloning, install the Git hooks once. They check whitespace, YAML, merge markers and private keys before each commit, and the commit message after it:
+After cloning, install the Git hooks once. They check whitespace, YAML, merge markers, private keys, the Markdown style and the GitHub Actions workflows before each commit, and the commit message after it:
 
 ```bash
 task setup

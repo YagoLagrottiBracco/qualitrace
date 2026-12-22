@@ -126,6 +126,9 @@ services:
       args:
         SERVICE: gateway
         PORT: "8080"
+        # An image of Gradle dependencies for the build to start from
+        # (services/jvm-service.Dockerfile). CI sets it; the default is none.
+        GRADLE_DEPENDENCIES: ${GRADLE_DEPENDENCIES:-scratch}
     profiles: [core]
     ports:
       - 127.0.0.1:8080:8080
@@ -141,6 +144,7 @@ services:
       args:
         SERVICE: traceability
         PORT: "8081"
+        GRADLE_DEPENDENCIES: ${GRADLE_DEPENDENCIES:-scratch}
     profiles: [core]
     ports:
       - 127.0.0.1:8081:8081
@@ -156,6 +160,7 @@ services:
       args:
         SERVICE: quality
         PORT: "8082"
+        GRADLE_DEPENDENCIES: ${GRADLE_DEPENDENCIES:-scratch}
     profiles: [core]
     ports:
       - 127.0.0.1:8082:8082

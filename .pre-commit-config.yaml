@@ -20,6 +20,20 @@ repos:
         # Lockfiles grow with the dependency tree and are reviewed by Dependabot.
         exclude: (^|/)(package-lock\.json|uv\.lock)$
 
+  # Markdown style (ADR-0020), with the settings in .markdownlint-cli2.jsonc.
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: d4df4cec471ce155946474590d7b95920f623ccb # frozen: v0.24.2
+    hooks:
+      - id: markdownlint-cli2
+
+  # GitHub Actions workflows (ADR-0020), with the settings in .github/actionlint.yaml.
+  # The Docker variant bundles ShellCheck, which checks the scripts of the
+  # workflows, so every machine and CI get the same results.
+  - repo: https://github.com/rhysd/actionlint
+    rev: 914e7df21a07ef503a81201c76d2b11c789d3fca # frozen: v1.7.12
+    hooks:
+      - id: actionlint-docker
+
   - repo: local
     hooks:
       - id: commit-message

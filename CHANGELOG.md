@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Lint of the Markdown files with markdownlint-cli2, and of the GitHub Actions workflows with actionlint and ShellCheck (amendment A13). `task lint`, CI and the Git hooks run both, and ADR-0020 records their settings.
+
+### Fixed
+
+- The JVM image builds in CI no longer download every Gradle dependency again on each run, which once met the rate limit of Maven Central. They start from the dependencies that the Java job saved, and download only what changed since (ADR-0021).
+
 ## [0.2.0] - 2026-12-15
 
 Phase 1: skeleton and local infrastructure.

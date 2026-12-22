@@ -12,6 +12,11 @@ vars:
   # Ruff and mypy for the repository scripts, at the versions that the
   # Knowledge service locks, so the repository has one version of each.
   PYTHON_TOOLS: uv run --project services/knowledge --locked
+  # pre-commit runs the hooks of .pre-commit-config.yaml, which pin the Markdown
+  # and workflow linters (ADR-0020). uvx fetches it, so `task lint` works
+  # before `task setup` has installed it.
+  PRE_COMMIT_VERSION: 4.7.0
+  PRE_COMMIT: uvx --quiet pre-commit@{{.PRE_COMMIT_VERSION}}
   # The local stack (ADR-0019): its Compose file, with the repository's .env.
   COMPOSE: docker compose --env-file .env --file infra/compose/docker-compose.yml
 
@@ -33,7 +38,7 @@ tasks:
   setup:
     desc: Install the Git hooks that check files and commit messages
     cmds:
-      - uv tool install --quiet pre-commit==4.7.0
+      - uv tool install --quiet pre-commit=={{.PRE_COMMIT_VERSION}}
       - pre-commit install
 
   # Local stack (Docker Compose)
@@ -87,6 +92,8 @@ tasks:
   lint:
     desc: Check formatting and lint rules
     cmds:
+      - task: docs:lint
+      - task: ci:lint
       - task: tooling:lint
       - task: java:lint
       - task: knowledge:lint
@@ -154,6 +161,16 @@ tasks:
     desc: Check the docs (relative links and anchors, ADR status and index, glossary)
     cmds:
       - "{{.PYTHON}} scripts/docs_check.py"
+
+  docs:lint:
+    desc: Check the style of the Markdown files (markdownlint-cli2)
+    cmds:
+      - "{{.PRE_COMMIT}} run markdownlint-cli2 --all-files"
+
+  ci:lint:
+    desc: Check the GitHub Actions workflows (actionlint with ShellCheck, in Docker)
+    cmds:
+      - "{{.PRE_COMMIT}} run actionlint-docker --all-files"
 
   # Tasks of later phases (master prompt §7). Each one fails and names the
   # phase that brings it, until that phase replaces it.

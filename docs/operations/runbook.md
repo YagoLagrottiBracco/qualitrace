@@ -70,6 +70,11 @@ qt-compose exec postgres psql --username postgres --dbname knowledge_db \
 - **Cause.** Compose builds the three JVM images at once, and their Gradle builds shared one cache mount. When a Gradle build needs a cache lock that another one holds, it asks the holder to release it, over localhost. Docker's default builder runs each build step in its own network namespace, so the request never arrives, and the waiting build gives up after 60 seconds. It failed two of the first three CI runs, where the cache starts empty and the first build holds the lock for more than a minute. With a warm cache, the builds finish sooner, which hid the problem on a developer machine.
 - **Fix.** The cache mount in `services/jvm-service.Dockerfile` sets `sharing=locked`: BuildKit gives the cache to one build at a time, and the other builds wait for it. The three Gradle builds now run one after the other, and the second and third reuse what the first one downloaded. On the owner's machine, with an empty cache, the old Dockerfile failed in the same way after 85 seconds, and the fixed one built the three images in six minutes.
 
+### A JVM image build fails in CI: "Received status code 429 from server: Too Many Requests"
+
+- **Cause.** Maven Central and the Gradle Plugin Portal limit how fast a client may download. CI builds the JVM images on a new runner each time, whose Gradle cache mount starts empty, so every run downloaded every dependency of the three services again. One run of phase 1, on pull request #4, hit the limit: both repositories answered 429, and the image build failed.
+- **Fix.** The image builds in CI now start from the Gradle dependencies that the Java job saved, and download only what changed since then ([ADR-0021](../architecture/adr/0021-gradle-dependencies-of-ci-image-builds.md)). If it still happens, for example right after an update of many dependencies, rerun the failed jobs, with `gh run rerun <run-id> --failed` or from the run's page: the limit is temporary.
+
 ### RabbitMQ exits at startup with `eacces` on `.erlang.cookie`
 
 - **Cause.** The health check ran as root before the server had started. It created the Erlang cookie in the data volume, owned by root, and the server, which runs as the `rabbitmq` user, could not read it.
